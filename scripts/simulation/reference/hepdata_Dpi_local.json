@@ -1,0 +1,347 @@
+{
+    "dependent_variables": [
+        {
+            "values": [
+                {
+                    "value": 1.01969,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.01969
+                        }
+                    ]
+                },
+                {
+                    "value": 0.98259,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.98259
+                        }
+                    ]
+                },
+                {
+                    "value": 1.12792,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.99328
+                        }
+                    ]
+                },
+                {
+                    "value": 1.13906,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.13906
+                        }
+                    ]
+                },
+                {
+                    "value": 1.397,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.64847
+                        }
+                    ]
+                },
+                {
+                    "value": 0.94201,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.94201
+                        }
+                    ]
+                },
+                {
+                    "value": 1.01969,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.01969
+                        }
+                    ]
+                },
+                {
+                    "value": 5.32537,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.38582
+                        }
+                    ]
+                },
+                {
+                    "value": 2.44831,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.63542
+                        }
+                    ]
+                },
+                {
+                    "value": 2.99423,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.76571
+                        }
+                    ]
+                },
+                {
+                    "value": 4.48573,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.2443
+                        }
+                    ]
+                },
+                {
+                    "value": 2.06225,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.45962
+                        }
+                    ]
+                },
+                {
+                    "value": 7.91219,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.90523
+                        }
+                    ]
+                },
+                {
+                    "value": 2.78267,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.64379
+                        }
+                    ]
+                },
+                {
+                    "value": 6.8401,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.79588
+                        }
+                    ]
+                },
+                {
+                    "value": 11.20754,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 3.52249
+                        }
+                    ]
+                },
+                {
+                    "value": 7.48574,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 3.05128
+                        }
+                    ]
+                },
+                {
+                    "value": 10.55701,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 3.54764
+                        }
+                    ]
+                },
+                {
+                    "value": 8.17506,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.94746
+                        }
+                    ]
+                },
+                {
+                    "value": 18.05877,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 4.43516
+                        }
+                    ]
+                },
+                {
+                    "value": 17.8501,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 4.48529
+                        }
+                    ]
+                },
+                {
+                    "value": 20.42439,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 4.81641
+                        }
+                    ]
+                },
+                {
+                    "value": 8.6847,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 3.15889
+                        }
+                    ]
+                },
+                {
+                    "value": 4.65724,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.33174
+                        }
+                    ]
+                },
+                {
+                    "value": 0.97205,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.97205
+                        }
+                    ]
+                }
+            ],
+            "header": {
+                "units": "GEV**-1",
+                "name": "DN/DM"
+            }
+        }
+    ],
+    "independent_variables": [
+        {
+            "values": [
+                {
+                    "high": 2.00506,
+                    "low": 2.00486
+                },
+                {
+                    "high": 2.00526,
+                    "low": 2.00506
+                },
+                {
+                    "high": 2.00566,
+                    "low": 2.00546
+                },
+                {
+                    "high": 2.00586,
+                    "low": 2.00566
+                },
+                {
+                    "high": 2.00606,
+                    "low": 2.00586
+                },
+                {
+                    "high": 2.00626,
+                    "low": 2.00606
+                },
+                {
+                    "high": 2.00646,
+                    "low": 2.00626
+                },
+                {
+                    "high": 2.00666,
+                    "low": 2.00646
+                },
+                {
+                    "high": 2.00686,
+                    "low": 2.00666
+                },
+                {
+                    "high": 2.00706,
+                    "low": 2.00686
+                },
+                {
+                    "high": 2.00726,
+                    "low": 2.00706
+                },
+                {
+                    "high": 2.00766,
+                    "low": 2.00746
+                },
+                {
+                    "high": 2.00786,
+                    "low": 2.00766
+                },
+                {
+                    "high": 2.00806,
+                    "low": 2.00786
+                },
+                {
+                    "high": 2.00826,
+                    "low": 2.00806
+                },
+                {
+                    "high": 2.00846,
+                    "low": 2.00826
+                },
+                {
+                    "high": 2.00866,
+                    "low": 2.00846
+                },
+                {
+                    "high": 2.00886,
+                    "low": 2.00866
+                },
+                {
+                    "high": 2.00906,
+                    "low": 2.00886
+                },
+                {
+                    "high": 2.00926,
+                    "low": 2.00906
+                },
+                {
+                    "high": 2.00946,
+                    "low": 2.00926
+                },
+                {
+                    "high": 2.00966,
+                    "low": 2.00946
+                },
+                {
+                    "high": 2.00986,
+                    "low": 2.00966
+                },
+                {
+                    "high": 2.01006,
+                    "low": 2.00986
+                },
+                {
+                    "high": 2.01026,
+                    "low": 2.01006
+                }
+            ],
+            "header": {
+                "units": "GEV",
+                "name": "$m_{D^0 \\pi^+}$"
+            }
+        }
+    ]
+}

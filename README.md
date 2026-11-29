@@ -95,3 +95,23 @@ returns a complex value, for which `Im(dispersive) = ρ_thr`.
    - [`S-900-howwidthismade.jl`](scripts/S-900-howwidthismade.jl) contributions to the width
    - [`S-901-xxx.jl`](scripts/S-901-xxx.jl) DDpi momentum spectrum. Femtoscopy
    - [`N-902-triangle_singularity.jl`](notebooks/N-902-triangle_singularity.jl) Position of the traingle singularity in the complex energy plane
+
+## Fast simulation application
+
+The [simulation guide](scripts/simulation/README.md) documents a Julia-only
+workflow for weighted Tcc toy generation, track smearing, D-mass-constrained
+reconstruction, analysis and plots. The scientific note is authored in
+LaTeX and assembled by Julia; XeLaTeX compiles the PDF. Python is optional
+only for ROOT TTree export, outside the package dependency graph.
+
+```sh
+julia --project=. scripts/simulation/generate.jl 10000 example
+julia --project=. scripts/simulation/analyze.jl example
+julia --project=. scripts/simulation/build_report.jl
+julia --project=. test/testsimulation.jl
+```
+
+Outputs go to `results/simulation/`, figures to `plots/simulation/`, and
+recomputable caches to `results/cache/simulation/`. The model package's
+public interface is unchanged. The guide also covers independent theory
+checks, D-star controls, detector variations and the native event schema.

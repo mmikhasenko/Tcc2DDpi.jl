@@ -9,3 +9,9 @@ quickcheck/*.csv
 # Local Finder metadata and accidental unnamed plot export
 .DS_Store
 /.png
+
+# Generated simulation artifacts; keep compact reference figures versioned.
+/results/simulation/
+/results/cache/simulation/
+/plots/simulation/*
+!/plots/simulation/reference/

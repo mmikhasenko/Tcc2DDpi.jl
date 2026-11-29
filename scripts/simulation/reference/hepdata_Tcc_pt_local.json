@@ -1,0 +1,162 @@
+{
+    "dependent_variables": [
+        {
+            "values": [
+                {
+                    "value": 41.09284,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 9.86589
+                        }
+                    ]
+                },
+                {
+                    "value": 72.2226,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 11.80657
+                        }
+                    ]
+                },
+                {
+                    "value": 40.34232,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 8.91109
+                        }
+                    ]
+                },
+                {
+                    "value": 27.095,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 7.14584
+                        }
+                    ]
+                }
+            ],
+            "header": {
+                "units": "GEV**-1",
+                "name": "Yield of $T_{cc}\\to D^0D^0\\pi^+$"
+            }
+        },
+        {
+            "values": [
+                {
+                    "value": 45.75707,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.27264
+                        }
+                    ]
+                },
+                {
+                    "value": 45.1334,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.24707
+                        }
+                    ]
+                },
+                {
+                    "value": 45.02016,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.24323
+                        }
+                    ]
+                },
+                {
+                    "value": 44.84212,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 0.24081
+                        }
+                    ]
+                }
+            ],
+            "header": {
+                "units": "GEV**-1",
+                "name": "Yield of $D^0D^0$"
+            }
+        },
+        {
+            "values": [
+                {
+                    "value": 81.43666,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 2.38565
+                        }
+                    ]
+                },
+                {
+                    "value": 53.28925,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.63768
+                        }
+                    ]
+                },
+                {
+                    "value": 31.1225,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.3981
+                        }
+                    ]
+                },
+                {
+                    "value": 14.90435,
+                    "errors": [
+                        {
+                            "label": "stat",
+                            "symerror": 1.24438
+                        }
+                    ]
+                }
+            ],
+            "header": {
+                "units": "GEV**-1",
+                "name": "Yield of $D^0\\bar{D}^0$"
+            }
+        }
+    ],
+    "independent_variables": [
+        {
+            "values": [
+                {
+                    "high": 5.68793,
+                    "low": 0.0
+                },
+                {
+                    "high": 7.80579,
+                    "low": 5.68793
+                },
+                {
+                    "high": 10.59218,
+                    "low": 7.80579
+                },
+                {
+                    "high": 40.0,
+                    "low": 10.59218
+                }
+            ],
+            "header": {
+                "units": "GEV",
+                "name": "$p_\\text{T}$"
+            }
+        }
+    ]
+}

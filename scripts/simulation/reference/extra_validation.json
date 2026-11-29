@@ -1,0 +1,45 @@
+{
+  "near_pole_residual": {
+    "mean_MeV": 0.06339396892343126,
+    "rms_MeV": 0.4679478007932245,
+    "rms_se_MeV": 0.0024107718616899285,
+    "events": 48293,
+    "effective_events": 39069.975382013836
+  },
+  "mass_histogram_chi2": 57.69226567577038,
+  "mass_histogram_bins": 63,
+  "published_RMS_MeV": 0.39736922969327976,
+  "published_sigma68_MeV": 0.33074115563039425,
+  "published_tail_abs_gt_1MeV": 0.029849542987780087,
+  "sim_tail_centered_abs_gt_1MeV": 0.045657117521642386,
+  "Tcc_pt_shape_chi2_qualitative": 1.971270775972157,
+  "Tcc_pt_shape_bins": 4,
+  "momentum_residuals": {
+    "k1": {
+      "relative_p_residual_mean": 3.389044768139497e-05,
+      "relative_p_residual_rms": 0.005528790026180586
+    },
+    "pi1": {
+      "relative_p_residual_mean": 3.063928208265013e-05,
+      "relative_p_residual_rms": 0.00537082598086319
+    },
+    "k2": {
+      "relative_p_residual_mean": 3.207184619114665e-05,
+      "relative_p_residual_rms": 0.005529873213276904
+    },
+    "pi2": {
+      "relative_p_residual_mean": 2.645986670382763e-05,
+      "relative_p_residual_rms": 0.005359170673484396
+    },
+    "bach": {
+      "relative_p_residual_mean": 2.0931625526785937e-05,
+      "relative_p_residual_rms": 0.004598752268454041
+    }
+  },
+  "Dstar": {
+    "events": 100000,
+    "selected": 33513,
+    "mass_difference_residual_RMS_MeV": 0.5035865635227194,
+    "constrained_residual_RMS_MeV": 0.5004460675033331
+  }
+}

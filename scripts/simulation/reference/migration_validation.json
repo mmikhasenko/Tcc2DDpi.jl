@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-29",
+  "julia_version": "1.12.7",
+  "automated_tests_passed": 828,
+  "generation_regression": {
+    "events_compared": 200,
+    "byte_identical": true,
+    "sha256": "188f9287c5ab21ca022c2e72afc0544172f39bdceb286b8448e39d353426b62c"
+  },
+  "smoke_sample_events": 5000,
+  "native_verification": {
+    "regularized_tracks": 0,
+    "maximum_mass_squared_residual_GeV2": 4.673073594751997e-10,
+    "regularized_tracks_in_selected_events": 0,
+    "maximum_four_momentum_residual_GeV": 1.000444171950221e-11,
+    "entries": 5000,
+    "maximum_D_constraint_residual_GeV": 1.5658119245642865e-10
+  },
+  "theory_validation": {
+    "projection_chi2_30bins": 25.892785927515604,
+    "max_pointwise_mass_grid_relative_error": 0.0010349548361163752
+  },
+  "optional_ROOT_export": {
+    "entries": 5000,
+    "branches": 219,
+    "verified": true
+  },
+  "notes": [
+    "Core commands run from outside the repository with a separate Julia depot and no old simulation imports.",
+    "Reference study and figures remain historical; smoke results do not replace them.",
+    "No original samples or source folder deleted."
+  ],
+  "detector_variation_smoke_test": {
+    "samples": 9,
+    "events_per_sample": 3000,
+    "paired_bootstrap_replicas": 100,
+    "fit_failures": 0,
+    "summary_and_figures_verified": true
+  },
+  "Dstar_control_smoke_test": {
+    "events": 5000,
+    "selected": 1682,
+    "summary_and_figure_produced": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "entries": 1000000,
+  "maximum_four_momentum_residual_GeV": 2.2737367544323206e-11,
+  "maximum_mass_squared_residual_GeV2": 1.8642912213984175e-09,
+  "maximum_D_constraint_residual_GeV": 1.2178364983128631e-09,
+  "regularized_tracks": 3,
+  "regularized_tracks_in_selected_events": 0,
+  "measured_covariance_pulls": {
+    "1": {
+      "mean": -0.0007887752932145818,
+      "std": 1.0000955350803136
+    },
+    "2": {
+      "mean": 0.0006601240652789199,
+      "std": 0.9998840451159519
+    },
+    "3": {
+      "mean": 7.461257723683484e-05,
+      "std": 1.0002231503267753
+    }
+  }
+}

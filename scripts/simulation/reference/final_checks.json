@@ -1,0 +1,21 @@
+{
+  "residual_RMS_MeV": 0.49026235093735765,
+  "residual_RMS_se_MeV": 0.0017662139880277726,
+  "production": {
+    "y_rising": {
+      "efficiency": 0.08651768076952526,
+      "efficiency_se": 0.0003172321726506801,
+      "residual_RMS_MeV": 0.5105506594305632
+    },
+    "y_falling": {
+      "efficiency": 0.09005572558586306,
+      "efficiency_se": 0.0003285779657108259,
+      "residual_RMS_MeV": 0.4736239268684688
+    },
+    "pt_y_correlated": {
+      "efficiency": 0.09794397930331374,
+      "efficiency_se": 0.0003337891014787944,
+      "residual_RMS_MeV": 0.49429134249355355
+    }
+  }
+}

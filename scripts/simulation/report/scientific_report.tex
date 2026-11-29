@@ -1,0 +1,986 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  11pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+  \setmathfont[]{texgyretermes-math.otf}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\report@box
+\newcommand*\reportbounded[1]{% scales image to fit in text height/width
+  \sbox\report@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\report@box+\dp\report@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\report@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\report@box}%
+  \else\usebox{\report@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small $T_{cc}^{+}$ fast simulation}
+\fancyhead[R]{\small Scientific report}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{3em}
+\floatplacement{figure}{H}
+\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
+\let\oldsection\section
+\renewcommand{\section}{\Needspace{5\baselineskip}\oldsection}
+\usepackage{seqsplit}
+\setmathfont{texgyretermes-math.otf}[version=bold]
+\AtBeginDocument{\hypersetup{pdftitle={Fast simulation of the Tcc+ lineshape at LHCb}}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Fast simulation of the T\_\{cc\}\^{}\{+\} lineshape at LHCb},
+  pdfauthor={Mikhail Mikhasenko},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={Julia and XeLaTeX}}
+
+\title{Fast simulation of the \(T_{cc}^{+}\) lineshape at LHCb}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Scientific validation and model limitations}
+\author{Mikhail Mikhasenko}
+\date{25 November 2026}
+
+\begin{document}
+\maketitle
+\noindent\textit{Reference study of 25 November 2026. Numerical results and figures below are preserved from the original million-event sample; the Julia migration does not regenerate or retune that sample.}\par
+
+\section{Result and intended use}\label{result-and-intended-use}
+
+A reproducible one-million-event Julia simulation and ROOT TTree are
+available. The tuple retains events before selection and supports
+alternative kinematic cuts without rerunning generation. The theoretical
+model, momentum smearing and mass-only fits have passed numerical tests.
+Detector agreement is approximate: the \(D^0\) control width is
+reproduced, but the \(T_{cc}^{+}\) residual is wider and more biased
+than the published resolution model. Production is an explicitly assumed
+\(\Xi_{cc}^{++}\)-inspired proxy, not a calibrated \(\Xi_{cc}^{++}\)
+prediction. These limitations are material for precision mass/width
+extraction.
+
+\section{Generation and
+reconstruction}\label{generation-and-reconstruction}
+
+Let \(M=m(D^0D^0\pi^+)\), \(S=M^2\), \(x=m^2(D_1\pi)\) and
+\(y=m^2(D_2\pi)\). The threshold offset is \(e=M-m_{D^{*+}}-m_{D^0}\),
+expressed in MeV for calls to the amplitude code. Separate the decay
+amplitude \(\mathcal V\) from the coupled-channel denominator:
+
+\[
+\mathcal A(M;x,y)=\frac{\mathcal V(M;x,y)}{D_{\mathrm I}(e;\delta m_0)},\qquad
+\rho_1(M)=\int |\mathcal V(M;x,y)|^2\,d\Phi_3.
+\]
+
+After integration over the overall orientation, the source convention is
+\(d\Phi_3=dx\,dy/(128\pi^3M^2)\) inside the physical Dalitz boundary.
+Constant spin and identical-particle factors follow the inherited
+implementation {[}7,9{]}. The decay matrix element contains both
+\(D^{*+}\) contributions, their interference and kinematic spin factors.
+The denominator includes the charged-pion, neutral-pion and radiative
+channels, with \(\delta m_0=-0.3592\,\mathrm{MeV}\) and zero
+inverse-coupling correction.
+
+\textbf{Density convention of the existing sample.} The supplied
+intensity is interpreted as a density in \(M\) (equivalently in \(e\)),
+and the conditional Dalitz density is
+
+\[
+\frac{dN}{dM}\propto\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2},\qquad
+p(x,y\mid M)=\frac{|\mathcal V(M;x,y)|^2}{128\pi^3M^2\rho_1(M)}.
+\]
+
+Their product therefore gives
+
+\[
+\frac{dN}{dM\,d\Phi_3}\propto|\mathcal A|^2,
+\qquad
+\frac{dN}{dS\,d\Phi_3}\propto\frac{|\mathcal A|^2}{2M}.
+\]
+
+\Needspace{7\baselineskip}
+
+If instead the intended definition is
+\(dN/(dS\,d\Phi_3)\propto|\mathcal A|^2\), with a constant production
+factor in \(S\), the corresponding mass spectrum is
+
+\[
+\left.\frac{dN}{dM}\right|_{\text{constant production in }S}
+\propto 2M\,\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2}.
+\]
+
+That convention can be obtained by multiplying the existing event
+weights by \(M/M_{\rm ref}\) and renormalizing, for any fixed reference
+mass \(M_{\rm ref}\). It has not been applied to the results in this
+note; the factor varies by about \(0.25\%\) across the generated
+interval. This distinction concerns the parent-mass measure, not the
+Dalitz amplitude. The sampling algorithm is summarized in Appendix A.
+
+Production uses
+\(f(p_{\mathrm T})\propto p_{\mathrm T}/[1+(p_{\mathrm T}/(5\,\mathrm{GeV}))^2]^3\),
+uniform y in {[}1.5,5.5{]} and uniform \(\phi\), with
+\(p_{\mathrm T}\)\textless40 GeV. The omitted unbounded-model tail is
+0.024\%. The normalized joint production PDF is stored. This covers the
+measured forward \(\Xi_{cc}^{++}\) fiducial region broadly; it is not a
+cross-section prediction. No \(T_{cc}^{+}\) \(p_{\mathrm T}\) tuning was
+done. No trustworthy numerical \(\Xi_{cc}^{++}\) distribution was
+obtained within the bounded reference search; this remains the principal
+production limitation. Nominal energy interpretation is 13 TeV-inspired;
+no separately validated 7/8 TeV spectra or luminosity mixture are
+supplied.
+
+Tracks are independently Gaussian-smeared in \((q/p,t_x,t_y)\). The
+momentum and angular widths depend on momentum; their equations and
+input values are collected in Appendix B. The horizontal angular model
+follows local RapidSim {[}4{]}, while the vertical difference is
+assumed. Covariances are propagated analytically and evaluated at
+measured parameters in the fit.
+
+For each D, the iterative equality-constrained least-squares step is
+anchored to the original measured six-vector and fixed measured
+covariance, minimizing
+
+\[
+\chi^2=(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}})^{\!T}
+C^{-1}(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}}),
+\qquad m(K^-\pi^+)=m_{D^0}^{\mathrm{nominal}}.
+\]
+
+The covariance is propagated as \(C_{\symbf p}=J C_{\symbf u}J^T\), with
+\(J=\partial\symbf p/\partial\symbf u\). Both raw and constrained tracks
+are retained. There is no vertex constraint. Nonlinear transformations
+can produce nonzero mass-residual means even with centered parameter
+noise; the measured bias below is retained, not silently corrected.
+
+\section{Correctness and
+reproducibility}\label{correctness-and-reproducibility}
+
+\begin{itemize}
+\tightlist
+\item
+  Generated events: 1,000,000; effective weighted events: 795,526; mean
+  weight: 0.99914 (expected 1; about 0.00051 MC standard error).
+\item
+  Independent Dalitz integrals agree with cached \(\rho_{\mathrm{thr}}\)
+  at four masses to a few parts per million. Fixed-mass \(D^0\pi^+\)
+  projection: \(\chi^2\) 25.89 over 30 bins for 100,000 events.
+  Million-event mass projection: \(\chi^2\) 57.69 over 63 populated
+  bins.
+\item
+  Zero fit failures. Maximum D mass residual: \(1.22\times10^{-9}\) GeV.
+  Mean fit \(\chi^2\): 1.0003 and 1.0006, consistent with one
+  constraint.
+\item
+  Maximum four-momentum conservation residual: \(2.27\times10^{-11}\)
+  GeV. Independent ROOT reconstruction confirms the masses and
+  constraints. Every stored covariance block passed Cholesky
+  decomposition.
+\item
+  Three of five million track covariances needed a roundoff-level
+  diagonal floor near the singular transverse-track slope chart; none
+  belonged to a selected event. The adjustment is stored. This replaced
+  an initial failed covariance stress test; the full sample was
+  regenerated.
+\item
+  Measured-covariance parameter pulls have means within 0.0008 and
+  widths within 0.0003 of unity. Analytic Jacobian checks, fit
+  stationarity and high-boost/near-transverse tests are automated. Two
+  independent 200-event reruns produced byte-identical event streams.
+\item
+  The ROOT file was reopened independently: TTree DecayTree, 1,000,000
+  entries, 219 branches. Selection flags were recomputed from their
+  constituents. Units and every branch are documented separately.
+\end{itemize}
+
+\section{Calibration and external
+comparison}\label{calibration-and-external-comparison}
+
+The discovery paper {[}1{]} states a \(D^0\to K^-\pi^+\) mass resolution
+of 7 MeV without specifying its precise width convention there. We chose
+the central 68.27\% half-width for approximate calibration. A
+50,000-event pilot gave widths 7.478 and 7.793 MeV; multiplying all
+three parameter resolutions by the single factor 0.9168 sets their
+average near 7 MeV. No further tuning was done. Width convention and
+omitted selections limit the interpretation of this calibration.
+
+In the independent larger nominal sample, \(D_1/D_2\) central widths are
+6.992/7.020 MeV; their RMS values are 7.598/7.623 MeV. The distinction
+reflects kinematic mixtures and tails.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+Selected parent residual & Result \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Unconstrained RMS & 10.782 MeV \\
+Constrained RMS & 0.4903 \(\pm\) 0.0018 MeV (MC) \\
+Constrained central 68\% half-width & 0.4563 MeV \\
+Constrained mean & 0.0628 \(\pm\) 0.0018 MeV (MC) \\
+Bachelor-only smearing RMS & 0.4238 MeV \\
+D-candidates-only RMS & 0.2472 MeV \\
+Published double-Gaussian RMS & 0.3974 MeV \\
+Published central 68\% half-width & 0.3307 MeV \\
+\end{longtable}
+}
+
+The published mixture {[}2{]} uses
+\(\sigma_1=1.05\times263\,\mathrm{keV}\), \(\sigma_2=2.413\sigma_1\) and
+narrow fraction 0.778. For truth masses within \(\pm\) 50 keV of the
+pole, the simulated residual RMS is 0.4679 \(\pm\) 0.0024 MeV, about
+18\% above the published near-threshold RMS. This restricted comparison
+avoids conflating resolution with the high-mass tail. Over the entire
+generated range, the fast simulation RMS is about 23\% larger, its
+central width about 38\% larger, and its mean is +63 keV. Its centered
+fraction beyond \(\pm\) 1 MeV is 4.57\%, compared with 2.98\% for the
+published model. Thus reproducing the \(D^0\) width does \textbf{not}
+validate the \(T_{cc}^{+}\) resolution shape. The omitted
+production-vertex constraint, approximate slope model and assumed
+production affect this comparison; no unique cause is established. An
+overall scale change alone cannot simultaneously fix all these features.
+
+Bachelor smearing supplies roughly 75\% of the selected residual
+variance when estimated from isolated contributions; the contributions
+are diagnostic, with cuts fixed on the fully reconstructed sample, and
+are not exactly independent after selection. A 100,000-event fixed-mass
+\(D^{*+}\) control sample gives mass-difference RMS 0.504 MeV and
+D-mass-constrained RMS 0.500 MeV after its stated cuts. No comparable
+absolute experimental \(D^{*+}\) width was verified, so this is a
+control prediction rather than a calibration claim.
+
+The local HEPData \(p_{\mathrm T}\) cross-check gives a descriptive
+\(\chi^2\) 1.97 in four bins after area normalization. This is
+qualitative only: the bin covariance is unavailable, the selection is
+incomplete, and the small \(T_{cc}^{+}\) data sample was not used for
+tuning. The local HEPData \(D^0\pi^+\) overlay is likewise a qualitative
+cross-check; theoretical validation instead uses independent quadrature.
+
+\section{Selection demonstration}\label{selection-demonstration}
+
+The nominal subset has 97,512 entries and about 77,978 effective events.
+The published daughter \(p_{\mathrm T}\)\textgreater250 MeV, D
+\(p_{\mathrm T}\)\textgreater1 GeV, D mass \(\pm\) 65 MeV and
+\(D^0\pi^+\) upper window are included. Acceptance \(2<\eta<5\) is
+applied to every measured track. Daughter p\textgreater2 GeV and
+bachelor p\textgreater1 GeV, \(p_{\mathrm T}\)\textgreater200 MeV are
+explicit working assumptions, not attributed to the papers. Nominal
+efficiency is relative to the finite generated domain, not the full LHCb
+efficiency.
+
+\Needspace{18\baselineskip}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Efficiency (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mode (MeV)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Residual RMS (MeV)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Spectrum RMS (MeV)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+nominal & 9.816 \(\pm\) 0.033 & -0.262 \(\pm\) 0.023 & 0.490 & 1.136
+\(\pm\) 0.005 \\
+Bachelor \(p_{\mathrm T}>300\,\mathrm{MeV}\) & 4.166 \(\pm\) 0.022 &
+-0.262 \(\pm\) 0.034 & 0.517 & 1.148 \(\pm\) 0.007 \\
+Bachelor \(p_{\mathrm T}>500\,\mathrm{MeV}\) & 0.948 \(\pm\) 0.011 &
+-0.212 \(\pm\) 0.048 & 0.601 & 1.186 \(\pm\) 0.016 \\
+Bachelor \(p>3\,\mathrm{GeV}\) & 7.450 \(\pm\) 0.029 & -0.262 \(\pm\)
+0.022 & 0.503 & 1.141 \(\pm\) 0.004 \\
+\(D^0\) \(p_{\mathrm T}>2\,\mathrm{GeV}\) & 9.707 \(\pm\) 0.033 & -0.262
+\(\pm\) 0.024 & 0.491 & 1.133 \(\pm\) 0.004 \\
+\(2.5<\eta<4.5\) & 5.317 \(\pm\) 0.025 & -0.287 \(\pm\) 0.026 & 0.475 &
+1.131 \(\pm\) 0.006 \\
+Production \(p_0=4\,\mathrm{GeV}\) & 5.851 \(\pm\) 0.021 & -0.262
+\(\pm\) 0.025 & 0.483 & 1.136 \(\pm\) 0.005 \\
+Production \(p_0=6\,\mathrm{GeV}\) & 14.064 \(\pm\) 0.046 & -0.262
+\(\pm\) 0.021 & 0.498 & 1.138 \(\pm\) 0.005 \\
+\end{longtable}
+}
+
+Modes are measured relative to the \(D^{*+}D^0\) threshold with 25 keV
+histogram bins and 50 keV Gaussian smoothing. Their uncertainties and
+full-lineshape RMS errors use 100 Poisson-bootstrap replicas. They are
+descriptive statistics, not fitted resonance parameters. The full RMS
+depends on the generated upper mass cutoff and must not be confused with
+an intrinsic width or detector sigma. Efficiency errors use weighted
+Bernoulli influence variances, retaining numerator/denominator
+correlation. Bin errors use sums of squared weights.
+
+The bachelor \(p_{\mathrm T}\)\textgreater500 MeV variation loses about
+90\% of nominal weighted yield and broadens the residual RMS from 0.490
+to 0.601 MeV. Its mode shift is not compelling at the quoted Monte Carlo
+precision. Tightening D \(p_{\mathrm T}\) to 2 GeV adds little after the
+nominal bachelor requirement. Narrower track acceptance modestly
+improves resolution. Changing \(p_0\) from 5 to 4/6 GeV moves efficiency
+substantially (5.85\%/14.06\%) but changes residual RMS much less
+(0.483/0.498 MeV). These are conditional findings for this model, not
+universal detector statements.
+
+Additional normalized rapidity tilts \(\exp[\pm0.5(y-3.5)]\) give
+efficiencies 8.65\%/9.01\% and residual RMS 0.511/0.474 MeV. A weak
+\(p_{\mathrm T}\)-y correlation stress test gives 9.79\% and 0.494 MeV.
+These stress tests do not establish a measured correlation.
+
+The effect-separation plot shows intrinsic truth, selected truth,
+preselection smearing and combined selection+smearing. Within this
+narrow mass region, detector broadening dominates the change;
+efficiency-vs-mass and Dalitz plots expose possible selection
+distortions with limited precision in sparsely populated tails.
+
+\section{Detector systematic studies}\label{detector-systematic-studies}
+
+50,000 common-random-number events per variation, compared with the
+first 50,000 nominal events. These are sensitivity variations, not
+externally calibrated one-sigma nuisance intervals. Independent momentum
+and slope widths change \(\pm\) 20\%, global scale \(\pm\) 10\%. Paired
+Poisson bootstrap gives uncertainty on the RMS change, including
+selection migration.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Residual RMS (MeV)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Paired RMS change (MeV)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Paired mean change (MeV)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\sigma_{q/p}\): \(-20\%\) & 0.4786 & -0.0127 \(\pm\) 0.0007 & -0.0048
+\(\pm\) 0.0006 \\
+\(\sigma_{q/p}\): \(+20\%\) & 0.5055 & +0.0142 \(\pm\) 0.0007 & +0.0054
+\(\pm\) 0.0006 \\
+\(\sigma_{t_x}\): \(-20\%\) & 0.4480 & -0.0433 \(\pm\) 0.0018 & -0.0090
+\(\pm\) 0.0011 \\
+\(\sigma_{t_x}\): \(+20\%\) & 0.5407 & +0.0494 \(\pm\) 0.0021 & +0.0107
+\(\pm\) 0.0012 \\
+\(\sigma_{t_y}\): \(-20\%\) & 0.4529 & -0.0384 \(\pm\) 0.0016 & -0.0095
+\(\pm\) 0.0010 \\
+\(\sigma_{t_y}\): \(+20\%\) & 0.5341 & +0.0428 \(\pm\) 0.0017 & +0.0111
+\(\pm\) 0.0010 \\
+Global scale: \(-10\%\) & 0.4412 & -0.0501 \(\pm\) 0.0009 & -0.0121
+\(\pm\) 0.0009 \\
+Global scale: \(+10\%\) & 0.5420 & +0.0507 \(\pm\) 0.0009 & +0.0133
+\(\pm\) 0.0008 \\
+\end{longtable}
+}
+
+Angular variations affect this low-Q mass resolution more strongly than
+a comparable fractional variation of \(q/p\) resolution. The bias also
+changes with resolution scale, consistent with nonlinear reconstruction;
+it is not removed from the sample. Robust outcomes are the large benefit
+of mass constraints and the strong influence of bachelor/angle
+modelling. Absolute resolution tails, peak shifts and efficiencies
+remain model dependent.
+
+\section{Limitations and next scientific
+use}\label{limitations-and-next-scientific-use}
+
+No tracking efficiency, material interactions, radiation,
+vertex/impact-parameter selection, trigger, PID, multivariate response,
+occupancy, duplicate-track rejection, or background model is supplied.
+No magnetic polarity dependence, charge asymmetry, or track-to-track
+covariance is modelled. Common vertex constraints can improve angular
+precision and are a plausible missing ingredient, but are outside the
+requested four-vector-only fit. The covariance diagonal floor is purely
+numerical. Fits and all nominal selections remain free of truth input.
+
+Use the tuple to study relative kinematic-cut effects, carrying
+production and detector variations alongside nominal results. Do not use
+it alone to extract a precision physical \(T_{cc}^{+}\) mass/width or an
+absolute cross section. A stronger production calibration requires
+numerical \(\Xi_{cc}^{++}\) or generator distributions; stronger
+detector calibration requires comparable \(D^{*+}\) control data or
+measured track-parameter covariances. These improvements are not
+blockers to using the functioning, validated approximate simulation.
+
+Source provenance, exact software commands and branch definitions are in
+\path{scripts/simulation/reference/SOURCES.md}, \texttt{README.md} and
+\texttt{BRANCHES.md}. All scientific and numerical sources used are
+listed below. The original repositories were not modified.
+
+\section{Use of artificial
+intelligence}\label{use-of-artificial-intelligence}
+
+The project brief was prepared by Mikhail Mikhasenko in a verbal
+conversation with ChatGPT lasting approximately 15 minutes. Codex
+implemented the project in about one hour on a local PC. These are
+approximate workflow durations.
+
+\clearpage
+
+\section{Validation figures}\label{validation-figures}
+
+All physics distributions below use event weights.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio,alt={Weighted generated Dalitz distribution, integrated over the generated parent-mass spectrum. Axes are masses rather than squared masses.}]{figures/dalitz.png}
+\caption{Weighted generated Dalitz distribution, integrated over the
+generated parent-mass spectrum. Axes are masses rather than squared
+masses.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio,alt={Fixed-parent-mass weighted projection compared with independent numerical quadrature at e=-0.3592\textbackslash,\textbackslash mathrm\{MeV\}.}]{figures/theory_projection_validation.png}
+\caption{Fixed-parent-mass weighted projection compared with independent
+numerical quadrature at \(e=-0.3592\,\mathrm{MeV}\).}
+\end{figure}
+
+\clearpage
+
+\begin{figure}
+\centering
+\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio,alt={Separation of the intrinsic lineshape, selection effects, and detector smearing. Each curve is normalized independently.}]{figures/effect_separation.png}
+\caption{Separation of the intrinsic lineshape, selection effects, and
+detector smearing. Each curve is normalized independently.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio,alt={Mass-residual comparison with the published double-Gaussian response, including the restricted generated-mass interval centred on \textbackslash delta m\_0=-0.3592\textbackslash,\textbackslash mathrm\{MeV\}.}]{figures/published_resolution_comparison.png}
+\caption{Mass-residual comparison with the published double-Gaussian
+response, including the restricted generated-mass interval centred on
+\(\delta m_0=-0.3592\,\mathrm{MeV}\).}
+\end{figure}
+
+\clearpage
+
+\begin{figure}
+\centering
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio,alt={Reconstructed lineshapes under alternative kinematic selections and production reweighting.}]{figures/alternative_selections.png}
+\caption{Reconstructed lineshapes under alternative kinematic selections
+and production reweighting.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio,alt={Resolution sensitivity to independent detector variations. These are model sensitivity studies, not measured one-standard-deviation nuisance intervals.}]{figures/detector_systematics.png}
+\caption{Resolution sensitivity to independent detector variations.
+These are model sensitivity studies, not measured one-standard-deviation
+nuisance intervals.}
+\end{figure}
+
+\clearpage
+
+\section{References and
+reproducibility}\label{references-and-reproducibility}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  LHCb collaboration, \emph{Observation of an exotic narrow doubly
+  charmed tetraquark}, Nature Physics \textbf{18}, 751--754 (2022),
+  \href{https://arxiv.org/abs/2109.01038}{arXiv:2109.01038}. The report
+  used version 4, including Methods.
+\item
+  LHCb collaboration, \emph{Study of the doubly charmed tetraquark
+  \(T_{cc}^{+}\)}, Nature Communications \textbf{13}, 3351 (2022),
+  \href{https://doi.org/10.1038/s41467-022-30206-w}{doi:10.1038/s41467-022-30206-w},
+  \href{https://arxiv.org/abs/2109.01056}{arXiv:2109.01056}.
+\item
+  LHCb collaboration, \emph{LHCb Detector Performance}, International
+  Journal of Modern Physics A \textbf{30}, 1530022 (2015),
+  \href{https://arxiv.org/abs/1412.6352}{arXiv:1412.6352}.
+\item
+  G. Cowan, D. Craik and M. Needham, \emph{RapidSim: an application for
+  the fast simulation of heavy-quark hadron decays},
+  \href{https://arxiv.org/abs/1612.07489}{arXiv:1612.07489};
+  \href{https://github.com/lhcb/RapidSim}{RapidSim repository}. The
+  actual resolution inputs were taken from the local RapidSim source:
+  \path{src/RapidMomentumSmearGauss.cc} and
+  \path{rootfiles/smear/smear12.root}. The extracted graph is preserved
+  as \path{scripts/simulation/reference/rapidsim_momentum_resolution.txt}; exact
+  provenance is in \path{scripts/simulation/reference/SOURCES.md}.
+\item
+  LHCb collaboration, \emph{Measurement of \(\Xi_{cc}^{++}\) production
+  in \(pp\) collisions at \(\sqrt{s}=13\,\mathrm{TeV}\)},
+  \href{https://arxiv.org/abs/1910.11316}{arXiv:1910.11316}.
+\item
+  U. Egede et al., \emph{The role of multi-parton interactions in
+  doubly-heavy hadron production}, European Physical Journal C
+  \textbf{82}, 773 (2022),
+  \href{https://doi.org/10.1140/epjc/s10052-022-10710-5}{doi:10.1140/epjc/s10052-022-10710-5}.
+\item
+  Amplitude implementation:
+  \href{https://github.com/mmikhasenko/Tcc2DDpi.jl}{mmikhasenko/Tcc2DDpi.jl},
+  commit \texttt{\seqsplit{058b19e4d72245a833ba33b851720ccc76df46bd}}.
+  The repository source and saved nominal model are reused by this application.
+\item
+  \href{https://www.hepdata.net/record/ins1915358}{HEPData record
+  ins1915358}. The comparison uses the existing local submission copies;
+  equality with the current online record was not verified.
+\item
+  \texttt{xDDPhaseSpace.jl}, local implementation used by the model repository, commit
+  \texttt{\seqsplit{d4f86e10802b88ea2f479c181ab53706fef31bf7}}. Its
+  matrix element, phase-space conventions and constants are reused
+  through {[}7{]}.
+\item
+  This project's numerical inputs and results:
+  \path{scripts/simulation/nominal.toml}, \path{scripts/simulation/FastSim.jl}, the cached
+  amplitude and local reference datasets listed in the input inventory,
+  and the historical validation JSON files in \path{scripts/simulation/reference/}. The complete
+  dependency locks and source hashes are provided with the project.
+  These are internal reproducibility artifacts, not independent
+  experimental references.
+\end{enumerate}
+
+The listed references distinguish inputs actually used from qualitative
+comparisons. Particle constants are inherited from {[}7,9{]} or fixed in
+the local source; a newer PDG edition was not consulted for this
+simulation. GENXICC, PYTHIA and FONLL are discussed through {[}4--6{]}
+but are not executed as dependencies. No claim of using additional
+generator papers or unpublished measurements is made.
+
+The reference study's numerical summaries are retained in
+\path{scripts/simulation/reference/}. Branch definitions and reproduction
+commands are documented beside the simulation scripts in
+\path{scripts/simulation/BRANCHES.md} and \path{scripts/simulation/README.md}.
+The native LaTeX source is assembled and compiled by
+\path{scripts/simulation/build_report.jl}; Python and Pandoc are not required.
+The dependency versions quoted below describe the original reference study,
+not additional requirements for the migrated Julia workflow.
+
+\clearpage
+\appendix
+
+\section{Technical implementation}\label{technical-implementation}
+
+The Julia generator samples \(e\) by exact inversion of the
+piecewise-linear intensity on a \(2\,\mathrm{keV}\) grid; independent
+peak-region checks find at most \(0.104\%\) local interpolation error.
+At each mass it evaluates the inherited differential matrix element and
+uses a weighted, symmetric Dalitz proposal to resolve the narrow \(D^*\)
+bands.
+
+For \(L=(m_D+m_\pi)^2\), \(H=(M-m_D)^2\), \(c=m_{D^{*+}}^2\),
+\(a=m_{D^{*+}}\Gamma_{D^{*+}}\), define \(\theta_z=\arctan[(z-c)/a]\). A
+uniform random number \(u\in[0,1]\) gives the truncated Cauchy draw
+
+\[x=c+a\tan[\theta_L+u(\theta_H-\theta_L)],\qquad
+ g(x)=\frac{0.2}{H-L}+\frac{0.8a}{[(x-c)^2+a^2](\theta_H-\theta_L)}.\]
+
+The generator chooses the Cauchy component with probability \(0.8\),
+otherwise a uniform \(x\), draws \(y\) uniformly inside its physical
+range of length \(\Delta y(x)\), and exchanges \(x,y\) with probability
+\(1/2\). The joint proposal and stored weight are
+
+\[q(x,y\mid M)=\frac12\left[\frac{g(x)}{\Delta y(x)}+\frac{g(y)}{\Delta y(y)}\right],\qquad
+w=\frac{p(x,y\mid M)}{q(x,y\mid M)}.\]
+
+The arctangent inversion is the standard Cauchy identity; the 80/20
+mixture is an implementation choice, not a fitted parameter. All physics
+histograms use \(w\). The decay plane is randomly oriented and both
+\(D^0\to K^-\pi^+\) decays are isotropic. Tracks are smeared, the two
+D-mass constraints are fitted, and the four-vectors, weights,
+covariances and selection flags are exported to ROOT. Reproduction
+commands and branch definitions are in \texttt{README.md} and
+\texttt{BRANCHES.md}.
+
+\clearpage
+
+\section{Input values and
+conventions}\label{input-values-and-conventions}
+
+This inventory records the inputs used, rather than updated world
+averages. Derived coefficients are rounded for display; exact values are
+retained in \path{scripts/simulation/nominal.toml} and
+\path{results/nominal/model.json}. Particle masses and widths in the table
+are the actual generator inputs. Units are GeV for masses, momenta and
+energies, GeV\(^2\) for invariant squares and Cartesian covariances, and
+MeV for the threshold offset \(e\). Natural units \(c=\hbar=1\) are
+used. References {[}7,9{]} identify the inherited amplitude
+implementation; {[}10{]} identifies the configuration and numerical
+artifacts. The terms \textbf{inherited}, \textbf{assumed},
+\textbf{calibrated} and \textbf{numerical} below distinguish provenance
+from experimental measurements.
+
+\subsection{Particle and amplitude
+inputs}\label{particle-and-amplitude-inputs}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Origin / use
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(m_{D^0}\) & \(1.86483\,\mathrm{GeV}\) & Inherited; also the exact
+D-mass constraint \\
+\(m_{D^+}\) & \(1.86965\,\mathrm{GeV}\) & Inherited coupled channel \\
+\(m_{\pi^+}\) & \(0.13957039\,\mathrm{GeV}\) & Inherited; all charged
+pions \\
+\(m_{\pi^0}\) & \(0.1349768\,\mathrm{GeV}\) & Inherited coupled
+channel \\
+\(m_{K^-}\) & \(0.493677\,\mathrm{GeV}\) & Fixed input in
+\texttt{FastSim.jl}; no separate mass fit \\
+\(m_{D^{*+}}\) & \(2.0102558\,\mathrm{GeV}\) & Inherited:
+\(m_{D^0}+0.1454258\,\mathrm{GeV}\) \\
+\(m_{D^{*0}}\) & \(2.00685\,\mathrm{GeV}\) & Inherited coupled
+channel \\
+\(\Gamma_{D^{*+}}\) & \(83.4\,\mathrm{keV}\) & Inherited constant-width
+propagator \\
+\(\Gamma_{D^{*0}}\) & \(55.2\,\mathrm{keV}\) & Inherited constant-width
+propagator \\
+\(m_\gamma\) & \(0\) & Inherited radiative channel \\
+\(m_{D^{*+}}+m_{D^0}\) & \(3.8750858\,\mathrm{GeV}\) & Threshold
+defining \(e\) \\
+\(\delta m_0\) & \(-0.3592\,\mathrm{MeV}\) & Fixed nominal model
+parameter \\
+\end{longtable}
+}
+
+The upstream source constants are \(f^2=282.42\) and
+\(h^2=20.13\times10^{-3}\) in that implementation's normalization; the
+radiative transition coefficients are \(\mu_{12}=+1\) and
+\(\mu_{13}=-3.77\). These are inherited model conventions, not
+additional detector-fit parameters. The simulation loads the saved
+channel integrals instead of rebuilding them from these constants. No
+branching fraction, cross section or luminosity is applied to event
+weights.
+
+The cached channel grids have a \(0.003\,\mathrm{MeV}\) step and match
+to their two-body continuations at \(e=4\,\mathrm{MeV}\). Their point
+counts and continuation multipliers, in the charged-pion, neutral-pion
+and radiative channel order, are respectively \((3288,3212,48204)\) and
+approximately \((0.0137013,0.0207614,0.00743188)\). Their first nodes
+are \((-5.85541,-5.629,-140.6058)\,\mathrm{MeV}\). The real-axis
+dispersion evaluation uses \(e+i\,10^{-6}\,\mathrm{MeV}\) and the
+upstream adaptive quadrature. The full knots and coefficients are
+preserved in \path{results/nominal/model.json}; exact coefficients and file
+hashes are supplied in the source bundle. Thus the cached numerical
+functions are reproducible inputs, not unspecified fitted curves.
+
+Final-state charges, in the order
+\((K_1,\pi_1,K_2,\pi_2,\pi_{\rm bach})\), are \((-1,+1,-1,+1,+1)\) in
+positron-charge units. No charge-conjugate sample is separately
+generated.
+
+\clearpage
+
+\subsection{Generation, production and detector
+response}\label{generation-production-and-detector-response}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Setting
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nominal value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Generated events; RNG & \(10^6\); Julia \texttt{MersenneTwister} &
+Numerical \\
+Main RNG seed & \(20261124\) & Numerical \\
+Generated \(e\) interval & \([-5.8,4.0]\,\mathrm{MeV}\) & Finite
+analysis domain \\
+Intensity-grid step & \(0.002\,\mathrm{MeV}\) & Numerical, distinct from
+cached channel step \\
+Production \(p_0,n\) & \(5\,\mathrm{GeV}\), \(3\) & Assumed, not fitted
+to \(\Xi_{cc}\) data \\
+Production support & \(0<p_{\mathrm T}<40\,\mathrm{GeV}\); \(1.5<y<5.5\)
+& Assumed coverage \\
+Rapidity / azimuth & Uniform \(y\); uniform \(\phi\in[0,2\pi)\) &
+Assumed and factorized \\
+Collision-energy interpretation & \(13\,\mathrm{TeV}\)-inspired proxy &
+Not an explicit beam simulation \\
+Overall resolution scale \(s\) & \(0.91678\) & Calibrated once with the
+\(D^0\) width \\
+Relative component scales \(r_p,r_x,r_y\) & \(1,1,1\) & Nominal; varied
+independently \\
+Momentum coefficients \(a_p,b_p\) & \(0.005\),
+\(4.3301\times10^{-5}\,\mathrm{GeV}^{-1}\) & Tracking-endpoint
+approximation {[}2,3{]} \\
+Slope floors \(a_x,a_y\) & \(6.2\times10^{-5}\), \(5.0\times10^{-5}\) &
+RapidSim-inspired \(x\); assumed \(y\) \\
+Scattering coefficient \(b_t\) & \(0.0021\,\mathrm{GeV}\) & Local
+RapidSim {[}4{]} \\
+\end{longtable}
+}
+
+The complete parameter-resolution model, including all scale factors, is
+
+\[
+\sigma_{q/p}=\frac{s r_p}{p}\sqrt{a_p^2+(b_p p)^2},\qquad
+\sigma_{t_x}=s r_x\sqrt{a_x^2+(b_t/p)^2},\qquad
+\sigma_{t_y}=s r_y\sqrt{a_y^2+(b_t/p)^2}.
+\]
+
+Here \(|q|=1\) and the three noise components are independent standard
+normal draws multiplied by these widths. Smearing uses the true
+momentum; the covariance used for reconstruction and fitting evaluates
+the same functions at the measured momentum. There is no explicit
+additional \(\eta\) dependence or inter-track correlation. Covariances
+are transformed with the analytic Jacobian; no truth-dependent
+correction is applied in the mass fit.
+
+Calibration and published resolution-comparison inputs are given in the
+main-text calibration section. The normalized production density is
+stored for reweighting.
+
+\clearpage
+
+\subsection{Selections, control sample and numerical
+settings}\label{selections-control-sample-and-numerical-settings}
+
+All nominal cuts use reconstructed quantities. The \(D\) transverse
+momenta and \(D\pi\) masses use mass-constrained \(D\) four-vectors; the
+D-mass window uses the unconstrained candidates.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Requirement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Attribution
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+All five tracks & \(2<\eta<5\) & Detector acceptance approximation
+{[}2,3{]} \\
+Four D-daughter tracks & \(p>2\,\mathrm{GeV}\) & Working assumption \\
+Four D-daughter tracks & \(p_{\mathrm T}>0.25\,\mathrm{GeV}\) &
+Published selection {[}1,2{]} \\
+Bachelor pion & \(p>1\,\mathrm{GeV}\);
+\(p_{\mathrm T}>0.20\,\mathrm{GeV}\) & Working assumptions \\
+Each D candidate & \(p_{\mathrm T}>1\,\mathrm{GeV}\) & Published
+selection {[}1,2{]} \\
+Each unconstrained D mass & \(|m(K\pi)-m_{D^0}|<0.065\,\mathrm{GeV}\) &
+Published window {[}1,2{]} \\
+At least one D-pion pair & \(m(D\pi)<m_{D^{*+}}+0.155\,\mathrm{GeV}\) &
+Published upper window {[}2{]} \\
+Fits & Both must converge & Numerical selection flag \\
+\end{longtable}
+}
+
+No extra fit-\(\chi^2\) cut is imposed. There is no separate D
+total-momentum cut. Omitted vertex, trigger, PID and other efficiencies
+are not assigned hidden factors.
+
+\textbf{D* control.} The control sample has \(100{,}000\) events, seed
+\(20261125\), the same production and calibrated detector settings, and
+a fixed parent mass \(m_{D^{*+}}\) from the input table; no natural
+width is generated. Its selection is \(2<\eta<5\) for all three tracks,
+bachelor \(p_{\mathrm T}>0.20\,\mathrm{GeV}\), both D daughters
+\(p_{\mathrm T}>0.25\,\mathrm{GeV}\), and fitted D
+\(p_{\mathrm T}>1\,\mathrm{GeV}\). It does \textbf{not} impose the
+nominal Tcc track-momentum or D-mass-window cuts. Fit status is stored;
+the control-selection expression itself has no explicit status cut.
+These details define the scope of the reported control resolution.
+
+\textbf{Mass fit and floating-point safeguards.} Each fit uses at most
+30 iterations, a mass-constraint tolerance of \(10^{-8}\,\mathrm{GeV}\)
+and a six-vector step-norm tolerance of \(10^{-7}\,\mathrm{GeV}\). The
+covariance floor is \(64\epsilon_{64}\operatorname{tr}C\), where
+\(\epsilon_{64}=2^{-52}\simeq2.22\times10^{-16}\); only a required
+nonnegative diagonal adjustment is added. The final generation checks
+require maximum conservation and mass-shell residuals below
+\(10^{-6}\,\mathrm{GeV}\), positive covariance eigenvalues, maximum
+D-constraint residual below \(10^{-7}\,\mathrm{GeV}\) and zero failed
+fits. Roundoff protection clips negative squared masses or kinematic
+radicands to zero, clips cosines to \([-1,1]\), and uses a
+\(10^{-15}\,\mathrm{GeV}\) transverse-momentum floor when computing
+pseudorapidity. A matrix-element value below \(-10^{-8}\) in the
+upstream numerical convention fails an assertion; only nonnegative
+values enter the weights.
+
+\textbf{Variation and statistical settings.} Detector variations have
+\(50{,}000\) events each and reuse seed \(20261124\): one of
+\(r_p,r_x,r_y\) is multiplied by \(0.8\) or \(1.2\), or \(s\) by \(0.9\)
+or \(1.1\). Production variations use \(p_0=4\) and \(6\,\mathrm{GeV}\)
+with \(n=3\) and the same support. Rapidity reweighting uses
+\(\exp[\pm0.5(y-3.5)]/\sinh(1)\); the correlation test uses
+
+\[1+0.3\tanh\!\left(\frac{p_{\mathrm T}-5\,\mathrm{GeV}}{5\,\mathrm{GeV}}\right)\frac{y-3.5}{2}.\]
+
+Alternative cut values are bachelor \(p_{\mathrm T}>0.30\) or
+\(0.50\,\mathrm{GeV}\), bachelor \(p>3\,\mathrm{GeV}\), both D
+\(p_{\mathrm T}>2\,\mathrm{GeV}\), and all-track \(2.5<\eta<4.5\). Other
+nominal flags are retained. Modes use a \([-2,2]\,\mathrm{MeV}\)
+histogram with 160 bins and Gaussian smoothing of two bins. Statistical
+errors use 100 Poisson-bootstrap replicas, seed 1024 for selection
+summaries and seed 32 for paired detector differences. The near-pole
+comparison is explicitly
+\(|e+0.3592\,\mathrm{MeV}|<0.05\,\mathrm{MeV}\); the D-pion overlay
+requires fitted \(M<m_{D^{*+}}+m_{D^0}\).
+
+\clearpage
+
+\subsection{Reference datasets, validation inputs and
+software}\label{reference-datasets-validation-inputs-and-software}
+
+The RapidSim graph is a comparison dataset, not an interpolated nominal
+resolution function. Its pairs \((p\,[\mathrm{GeV}],\sigma_p/p\,[\%])\),
+rounded to the precision of the graph, are \((5,0.50)\), \((10,0.48)\),
+\((20,0.52)\), \((30,0.58)\), \((40,0.60)\), \((50,0.66)\),
+\((60,0.70)\), \((70,0.75)\), \((80,0.80)\), \((100,0.86)\),
+\((120,0.90)\), \((150,0.96)\) and \((235,1.12)\). The exact
+floating-point export is supplied in the source bundle.
+
+The external production measurement {[}5{]} covers
+\(4<p_{\mathrm T}<15\,\mathrm{GeV}\) and \(2<y<4.5\) at
+\(13\,\mathrm{TeV}\); these are reference fiducial boundaries, not
+imposed generator cuts. The theory comparison {[}6{]} is used
+qualitatively; no digitized curve or fitted numerical production
+parameters are imported. The Tcc publication combines 7, 8 and 13 TeV
+data, but no numerical energy mixture is simulated here.
+
+The HEPData inputs {[}8{]} are the existing local \texttt{Fig\_8.json}
+and \texttt{Fig\_3.json} submission copies, preserved as
+\path{scripts/simulation/reference/hepdata_Tcc_pt_local.json} and
+\path{scripts/simulation/reference/hepdata_Dpi_local.json}. All supplied bin edges, bin
+values and statistical errors are retained in these files; their hashes
+are in the bundled provenance record. They are used only for
+area-normalized qualitative comparisons. The available local submission
+labels the transverse-momentum values with inverse-GeV units, but the
+comparison treats the supplied values as bin yields, as documented in
+the source record. Equality to the current online record has not been
+established.
+
+Theory checks use \(e=-2,-0.3592,0.2,2\,\mathrm{MeV}\), 20,000 Dalitz
+proposals per mass, and seed 712. Nested quadrature relative tolerances
+are \(3\times10^{-5}\) (outer) and \(10^{-5}\) (inner). The independent
+projection uses 100,000 proposals, seed 315, 30 bins in \(s_{D\pi}\),
+and \(10^{-5}\) quadrature tolerances. The mass-interpolation check uses
+103 evenly spaced points from \(-0.449629\) to
+\(-0.250371\,\mathrm{MeV}\). Kinematic/Jacobian and extreme-kinematic
+tests use seeds 91 and 192. These are validation choices, not physical
+parameters.
+
+The pinned execution environment is Julia 1.12.7 and Python 3.14, with
+uproot 5.7.8, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Complete
+Julia and Python dependency versions are specified by
+\texttt{Project.toml}, \texttt{Manifest.toml} and
+\texttt{requirements.txt}; no unrecorded software tuning is implied.
+Float64 is used for the event stream. Each stored four-vector is ordered
+\((p_x,p_y,p_z,E)\). Full source checksums are recorded in
+\path{scripts/simulation/reference/provenance.json}.
+
+\input{run_summary.tex}
+\end{document}
