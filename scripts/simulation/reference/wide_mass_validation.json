@@ -1,0 +1,30 @@
+{
+  "tail_weights": {
+    "20.0": {
+      "weight_mean": 1.0035918092421638,
+      "weight_mean_se": 0.0031411254264260657,
+      "weight_max": 2.178673116691201,
+      "effective_fraction": 0.8361807964895225
+    },
+    "60.0": {
+      "weight_mean": 1.016068009536295,
+      "weight_mean_se": 0.003063243181379872,
+      "weight_max": 1.6753159585951023,
+      "effective_fraction": 0.8461873052426463
+    },
+    "4.0": {
+      "weight_mean": 0.9980596215948775,
+      "weight_mean_se": 0.003358857131843384,
+      "weight_max": 2.381967688818241,
+      "effective_fraction": 0.8153246451080306
+    },
+    "124.9": {
+      "weight_mean": 1.0347583066331942,
+      "weight_mean_se": 0.0030672807363151073,
+      "weight_max": 1.9726238364477797,
+      "effective_fraction": 0.8505378759078636
+    }
+  },
+  "interpolation_max_relative_error": 0.001717400137363878,
+  "grid_nodes": 7320
+}

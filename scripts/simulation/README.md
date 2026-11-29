@@ -165,3 +165,41 @@ The original simulation directory and the nominal sample on the share
 have not been deleted or regenerated. Bulk exploratory samples are not
 part of this application; preserve any that are still wanted before
 removing the old directory.
+
+## Efficient generation up to 4 GeV
+
+```sh
+julia --threads=4 scripts/simulation/generate_parallel.jl 1000000 nominal_m4
+julia scripts/simulation/verify_events.jl nominal_m4
+# Optional export; Python with numpy and uproot is needed only for this step:
+python scripts/simulation/export_root.py results/simulation/nominal_m4
+```
+
+`wide_mass.toml` sets the upper parent mass to **4 GeV**, equivalent to
+124.9142 MeV above the DD* threshold. It uses 0.002 MeV spacing through
+4 MeV above threshold and 0.05 MeV in the tail. The CDF integrates each
+interval with its own width. The final grid point is exactly the cutoff.
+The historical `nominal.toml` remains unchanged.
+
+The parallel entry point prepares the shared model and table once, then
+runs independent seeded batches (100,000 events by default). It concatenates
+batches in order, preserves unique event IDs, records batch seeds and timing,
+and removes temporary batches after successfully writing the merged sample.
+Arguments are event count, output stem, configuration path and batch size.
+Keep the batch size fixed for reproducibility across thread counts.
+
+The existing model uses a two-body continuation of its interpolated spectral
+function above 4 MeV. The coherent three-body Dalitz amplitude and importance
+weights are retained throughout the extended range. In a 20,000-proposal
+check at the upper endpoint, mean Dalitz weight was about 1.035, with
+standard error 0.003, and effective sample fraction about 85%. Thus the
+continued spectral function is not exactly the full Dalitz integral there;
+use stored event weights, as for the nominal sample. This extension does
+not introduce a newly fitted high-mass model.
+
+The checked million-event run on four threads took 72 seconds after Julia
+startup (including model/table preparation, reconstruction and batch merge;
+excluding ROOT export). It had 820,717 effective weighted events and no fit
+failures. Full stored-event checks and independent ROOT readback passed.
+The checked peak/tail interpolation error was below 0.18%; pilot diagnostics
+are preserved in `reference/wide_mass_validation.json`.

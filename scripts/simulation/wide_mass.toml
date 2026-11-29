@@ -1,0 +1,33 @@
+seed = 20261124
+e_min = -5.8
+e_max = 124.9142
+tail_start = 4.0
+tail_step = 0.05
+e_step = 0.002
+delta_m0 = -0.3592
+[production]
+p0 = 5.0
+n = 3.0
+pt_max = 40.0
+y_min = 1.5
+y_max = 5.5
+[resolution]
+scale = 0.91678
+momentum_scale = 1.0
+x_scale = 1.0
+y_scale = 1.0
+relative_p_low = 0.005
+relative_p_slope = 0.00004330127
+slope_floor_x = 0.000062
+slope_floor_y = 0.000050
+scattering = 0.0021
+[cuts]
+eta_min = 2.0
+eta_max = 5.0
+track_p = 2.0
+track_pt = 0.25
+bachelor_p = 1.0
+bachelor_pt = 0.20
+d_pt = 1.0
+d_mass_window = 0.065
+dpi_excess = 0.155

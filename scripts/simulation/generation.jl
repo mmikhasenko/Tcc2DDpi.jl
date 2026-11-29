@@ -1,14 +1,15 @@
-function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, overwrite = false)
+function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, overwrite = false, prepared=nothing, event_offset=0)
     N > 0 || throw(ArgumentError("Event count must be positive"))
     if !overwrite && (isfile(out*".bin") || isfile(out*".json"))
         error("Output already exists: $out. Choose a new name or explicitly set overwrite=true.")
     end
+    setup=isnothing(prepared) ? prepare(cfg;model,cache) : prepared
+    generate_events(N,cfg,out,setup,event_offset)
+end
+
+function generate_events(N,cfg,out,setup,event_offset)
     rng=MersenneTwister(cfg["seed"])
-    channels, amp=loadmodel(model)
-    em, rhos, ints=maketable(cfg, channels, amp; model, cache)
-    cdf=cumsum((ints[1:(end-1)]+ints[2:end])/2);
-    cdf/=cdf[end];
-    step=cfg["e_step"];
+    em=setup.em;ints=setup.intensity;cdf=setup.cdf
     mkpath(dirname(out))
     header=String[];
     vals=Float64[]
@@ -39,10 +40,10 @@ function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, ove
             b=ints[i+1]-a
             z=u*(a+b/2);
             fraction=2z/(a+sqrt(max(0.0, a*a+2b*z)))
-            e=em[i]+fraction*step;
+            e=em[i]+fraction*setup.widths[i];
             M=e2m(e)
-            rho=ρ_thr(channels[1], e)
-            D1, D2, bach, w, s, t=dalitz(rng, M, channels[1].channel, rho)
+            rho=ρ_thr(setup.channel, e)
+            D1, D2, bach, w, s, t=dalitz(rng, M, setup.channel.channel, rho)
             maxcons=max(maxcons, maximum(abs.(D1+D2+bach-V4(0, 0, 0, M))))
             parent, pT, y, phi, prod_pdf=production(rng, M, cfg["production"]);
             beta=p3(parent)/parent[4]
@@ -70,7 +71,7 @@ function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, ove
             sumw+=w;
             sumw2+=w*w
             for (name, value) in (
-                ("event", event),
+                ("event", event+event_offset),
                 ("weight", w),
                 ("M_true", M),
                 ("e_true", e),
@@ -159,7 +160,9 @@ function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, ove
                 add(name, b);
             end
             write(io, htol.(reinterpret(UInt64, vals)))
-            event%10000==0 && println("generated ", event, "; effective N ", round(sumw^2/sumw2))
+            if event%10000==0
+                println("generated ", event+event_offset, "; batch effective N ", round(sumw^2/sumw2));flush(stdout)
+            end
         end
     end
     meta=Dict(
@@ -174,7 +177,7 @@ function generate(N, cfg, out; model = DEFAULT_MODEL, cache = DEFAULT_CACHE, ove
         "weight_mean"=>sumw/N,
         "effective_events"=>sumw^2/sumw2,
         "format"=>"row-major little-endian float64",
-        "model_sha256"=>bytes2hex(sha256(read(model))),
+        "model_sha256"=>setup.model_sha256,
         "mass_measure"=>"dM",
         "schema_version"=>1,
         "julia_version"=>string(VERSION),
