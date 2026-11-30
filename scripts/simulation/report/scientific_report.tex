@@ -562,6 +562,51 @@ nuisance intervals.}
 
 \clearpage
 
+\section{Extended-mass momentum study}\label{extended-mass-momentum}
+
+This additional study (29 November 2026) uses a new million-event sample,
+\texttt{nominal\_m4}, with generated parent mass up to
+\(M_{\max}=4\,\mathrm{GeV}\); the preceding reference results are unchanged.
+Keep every reconstructed event with
+\(M_{\rm reco}>m_{D^{*+}}+m_{D^0}\), without other selection cuts.
+Choose the reconstructed \(D\pi\) pair closest to \(m_{D^{*+}}\), and
+let \(m_a\) be that pair mass and \(m_b\) the other fitted D mass.
+The breakup momentum is
+\[
+ k=\frac{\sqrt{[M_{\rm reco}^2-(m_a+m_b)^2]
+                    [M_{\rm reco}^2-(m_a-m_b)^2]}}{2M_{\rm reco}}.
+\]
+For on-shell \(D^*D\) at \(M_{\max}\), this gives
+\(k^*=495.6\,\mathrm{MeV}/c\). It is a reference boundary, not a hard
+reconstructed endpoint: the pair can be off shell and momenta are smeared.
+Of the weighted selected events, 9.3\% were generated below the
+\(D^*D\) threshold (resolution migration), and 90.7\% above it (the
+production continuum). These fractions depend on the mass range and
+selection; they are not branching fractions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/breakup_momentum_m4.png}
+\caption{Reconstructed breakup momentum for the extended sample, split
+by generated parent mass relative to the \(D^*D\) threshold. Stored
+importance weights are applied; the dashed line marks the on-shell
+reference associated with the 4 GeV generated-mass cutoff.}
+\label{fig:breakup-momentum-m4}
+\end{figure}
+
+The grid retains 2 keV spacing through 4 MeV above threshold and uses
+50 keV spacing beyond it, ending at 124.9142 MeV above threshold.
+Ten batches of 100,000 events use seeds 20261124 through 20261133;
+all other settings follow the reference sample. The coherent Dalitz
+amplitude and event weights are retained. The existing spectral-function
+continuation is not a new high-mass fit: near the endpoint its Dalitz
+weight mean is \(1.035\pm0.003\), so weighting remains necessary.
+Generation and reconstruction on four threads, including preparation and
+merging but excluding Julia startup and ROOT export, took 72 seconds.
+The effective weighted count is 820,717, with zero fit failures.
+
+\clearpage
+
 \section{References and
 reproducibility}\label{references-and-reproducibility}
 
@@ -973,11 +1018,13 @@ and \(10^{-5}\) quadrature tolerances. The mass-interpolation check uses
 tests use seeds 91 and 192. These are validation choices, not physical
 parameters.
 
-The pinned execution environment is Julia 1.12.7 and Python 3.14, with
-uproot 5.7.8, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Complete
-Julia and Python dependency versions are specified by
-\texttt{Project.toml}, \texttt{Manifest.toml} and
-\texttt{requirements.txt}; no unrecorded software tuning is implied.
+The historical reference study used Julia 1.12.7 and Python 3.14, with
+uproot 5.7.8, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Its
+Python requirements are retained in the retirement archive. The migrated
+application uses Julia for generation, reconstruction, analysis and report
+assembly, with XeLaTeX for PDF compilation; Python is optional for ROOT
+export only. The repository's \texttt{Project.toml} and
+\texttt{Manifest.toml} specify the Julia environment.
 Float64 is used for the event stream. Each stored four-vector is ordered
 \((p_x,p_y,p_z,E)\). Full source checksums are recorded in
 \path{scripts/simulation/reference/provenance.json}.

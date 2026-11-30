@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-30",
+  "old_folder_access_denied_during_end_to_end_test": true,
+  "generated_events": 5000,
+  "generation_reconstruction_analysis_plotting_report": "passed",
+  "momentum_plot_events": 1000000,
+  "momentum_plot_all_bins_identical_to_ROOT_version": true,
+  "archive": "/Users/mikhailmikhasenko/cernbox/tmp/tcc_sim_retirement_2026-11-29.tar.gz",
+  "archive_sha256": "179998c99a6788d92ab5948b6e4743791ea8086cc24210a2087ff8ab698f8fc0",
+  "archived_files_verified_against_original_sha256": 215,
+  "archived_uncompressed_bytes": 884836266,
+  "excluded_disposable_directories": [
+    ".venv",
+    ".julia",
+    ".mplconfig",
+    "tmp"
+  ],
+  "external_dependency_retained": "../xDDPhaseSpace.jl",
+  "source_folder_deleted": false,
+  "report_extended_momentum_figure": {
+    "page": 9,
+    "figure": 7,
+    "rendered_page_visually_checked": true
+  }
+}

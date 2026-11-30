@@ -96,6 +96,7 @@ function main(args)
             joinpath(work, "scientific_report.tex"),
         )
         cp(joinpath(FIGURES, "reference"), joinpath(work, "figures"))
+        cp(reference, joinpath(work, "reference"))
         cp(meta_path, joinpath(work, "sample.json"));
         cp(analysis_path, joinpath(work, "analysis.json"))
         write_summary(
@@ -143,6 +144,7 @@ function main(args)
                 "sample.json",
                 "analysis.json",
                 "figures",
+                "reference",
             ]
                 cp(joinpath(work, file), joinpath(bundle, file))
             end

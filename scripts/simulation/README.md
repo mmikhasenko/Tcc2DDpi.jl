@@ -72,7 +72,7 @@ sample basenames to avoid figure collisions. A configuration path supplied
 on the command line is relative to the caller.
 
 Generated results and caches are ignored by Git. Reference inputs, compact
-historical summaries and the six figures needed to reproduce the reference
+historical summaries and the seven figures needed to reproduce the reference
 note are tracked intentionally. Cache identity includes model contents,
 physics source contents, grid/pole settings and Julia version. Deleting the
 cache is safe: the tables are rebuilt. The cache contains no event samples.
@@ -84,7 +84,8 @@ julia --project=. scripts/simulation/build_report.jl
 ```
 
 With no argument this builds the preserved **25 November 2026 reference
-study** from tracked text, figures and summaries, without reading or
+study**, with the separately labelled 29 November extended-mass study,
+from tracked text, figures and summaries, without reading or
 regenerating the million-event sample. With a sample argument it appends a
 clearly labelled numerical summary and configuration of that run. The main
 reference study is never silently rewritten to claim that a small new run
@@ -163,8 +164,8 @@ also completed successfully. Exact comparison hashes and numerical checks are re
 
 The original simulation directory and the nominal sample on the share
 have not been deleted or regenerated. Bulk exploratory samples are not
-part of this application; preserve any that are still wanted before
-removing the old directory.
+part of this application; they are preserved in the retirement archive
+described below.
 
 ## Efficient generation up to 4 GeV
 
@@ -203,3 +204,49 @@ excluding ROOT export). It had 820,717 effective weighted events and no fit
 failures. Full stored-event checks and independent ROOT readback passed.
 The checked peak/tail interpolation error was below 0.18%; pilot diagnostics
 are preserved in `reference/wide_mass_validation.json`.
+
+## Retiring the original simulation folder
+
+The migration is complete, including the breakup-momentum study added after
+the first migration. Run it entirely in Julia on the native event stream:
+
+```sh
+julia scripts/simulation/breakup_momentum.jl nominal_m4
+```
+
+It writes linear/logarithmic plots and exact histogram JSON under
+`plots/simulation/nominal_m4/breakup_momentum/`. An optional second argument
+sets the output directory. The mass cutoff is read from the sample metadata;
+the on-shell D–D* reference momentum is calculated automatically. It uses all
+reconstructed events above threshold, chooses the Dπ combination closest to
+D*, and separates contributions by generated mass. No ROOT reader or Python
+is needed. Every weighted bin agrees exactly with the original ROOT-based
+million-event plot.
+
+An end-to-end retirement check explicitly denied all reads from the old
+`Tcc.Sim` folder. From `/tmp`, with a separate Julia depot, the new application
+generated and reconstructed 5,000 events, ran analysis and plotting, plotted
+the million-event extended sample, and built the scientific PDF. All passed.
+The existing sibling `../xDDPhaseSpace.jl` dependency must remain available;
+it is independent of the retired folder. The earlier 828 regression tests,
+control study, theory check and detector variations are recorded above.
+
+Locations to retain:
+
+- Working application, report source and tests: this repository.
+- Extended native sample: `results/simulation/nominal_m4.bin` and `.json`.
+- Shared ROOT samples: `~/cernbox/tmp/nominal.root` and `nominal_m4.root`.
+- Generated scientific note: `results/simulation/report/scientific_report.pdf`.
+- Historical archive: `~/cernbox/tmp/tcc_sim_retirement_2026-11-29.tar.gz`,
+  with an adjacent SHA-256 checksum.
+
+The archive preserves original source/configuration, reference inputs,
+reports, plots, calibration and detector-variation samples, and study logs.
+Every archived regular file was compared with its original using SHA-256.
+Disposable Julia/Python environments, plotting caches and temporary build
+files are excluded. Nothing in the active workflow reads this archive.
+The extended-sample momentum figure and its selection, formula, cutoff and
+weighted fractions are also included in the scientific report. Its figure
+and histogram data are tracked, so the PDF rebuild needs no event file.
+`reference/retirement_validation.json` records the checks and archive identity.
+The original folder has not been deleted; it can now be closed or retired.

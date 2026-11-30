@@ -1,0 +1,8 @@
+{
+  "regularized_tracks": 8,
+  "maximum_mass_squared_residual_GeV2": 1.3986299340906783e-9,
+  "regularized_tracks_in_selected_events": 0,
+  "maximum_four_momentum_residual_GeV": 1.6370904631912708e-11,
+  "entries": 1000000,
+  "maximum_D_constraint_residual_GeV": 6.549667475042042e-10
+}
