@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# Preserve upstream package documentation despite the repository-wide docs rule.
+!vendor/SPlot/docs/
+!vendor/SPlot/docs/**

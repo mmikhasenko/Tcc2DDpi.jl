@@ -18,7 +18,7 @@ function write_summary(path, analysis, meta, label)
             io,
             "\\par Dataset: \\texttt{",
             esc(label),
-            "}. The reference-study text and figures above remain unchanged; this table identifies the selected summary input.",
+            "}. The report preserves the reference numerical results and labels the later studies separately. This table identifies the input used for this build summary.",
         )
         @printf(
             io,
@@ -39,13 +39,23 @@ function write_summary(path, analysis, meta, label)
             "production_soft",
             "production_hard",
         ]
+        display_names=Dict(
+            "nominal" => "Nominal",
+            "bach_pt_300" => "Bachelor pT above 300 MeV",
+            "bach_pt_500" => "Bachelor pT above 500 MeV",
+            "bach_p_3" => "Bachelor momentum above 3 GeV",
+            "D_pt_2" => "D transverse momentum above 2 GeV",
+            "eta_2.5_4.5" => "Narrower track acceptance",
+            "production_soft" => "Softer production spectrum",
+            "production_hard" => "Harder production spectrum",
+        )
         for name in order
             d=analysis["variants"][name];
             r=d["residual_MeV"]
             @printf(
                 io,
                 "%s & %.3f & %.4f & %.4f \\\\\n",
-                esc(name),
+                esc(display_names[name]),
                 100d["efficiency"],
                 r["mean"],
                 r["rms"]
@@ -55,7 +65,7 @@ function write_summary(path, analysis, meta, label)
         cfg=meta["config"]
         @printf(
             io,
-            "\\par Seed: %d. Mass interval: \$[%.1f,%.1f]\$ MeV; grid: %.3f MeV; pole offset: %.4f MeV.\n",
+            "\\par Seed: %d. Threshold-offset interval: \$[%.1f,%.1f]\$ MeV; grid: %.3f MeV; model offset: %.4f MeV.\n",
             cfg["seed"],
             cfg["e_min"],
             cfg["e_max"],

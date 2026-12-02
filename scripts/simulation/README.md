@@ -3,8 +3,8 @@
 This is an application of the repository's `X2DDpi` model, not part of its
 public module. Generation, track smearing, mass-constrained reconstruction,
 weighted analysis, plots and report assembly use Julia. The scientific PDF
-additionally needs XeLaTeX. Python is **only** an optional ROOT export tool;
-it is not imported, installed or invoked by the Julia workflow.
+additionally needs XeLaTeX. Python is used by optional ROOT export and direct CERNBox ROOT analysis tools;
+it is not imported, installed or invoked by the core Julia simulation workflow.
 
 ## Run
 
@@ -72,7 +72,7 @@ sample basenames to avoid figure collisions. A configuration path supplied
 on the command line is relative to the caller.
 
 Generated results and caches are ignored by Git. Reference inputs, compact
-historical summaries and the seven figures needed to reproduce the reference
+historical summaries and the figures needed to reproduce the
 note are tracked intentionally. Cache identity includes model contents,
 physics source contents, grid/pole settings and Julia version. Deleting the
 cache is safe: the tables are rebuilt. The cache contains no event samples.
@@ -84,11 +84,12 @@ julia --project=. scripts/simulation/build_report.jl
 ```
 
 With no argument this builds the preserved **25 November 2026 reference
-study**, with the separately labelled 29 November extended-mass study,
+study**, with the separately labelled 29 November extended-mass study and
+1 December full-signal feeddown studies,
 from tracked text, figures and summaries, without reading or
 regenerating the million-event sample. With a sample argument it appends a
 clearly labelled numerical summary and configuration of that run. The main
-reference study is never silently rewritten to claim that a small new run
+reference numerical results are never silently rewritten to claim that a small new run
 reproduced its results.
 
 The LaTeX file is the editable source: there is no Markdown-to-LaTeX
@@ -250,3 +251,51 @@ weighted fractions are also included in the scientific report. Its figure
 and histogram data are tracked, so the PDF rebuild needs no event file.
 `reference/retirement_validation.json` records the checks and archive identity.
 The original folder has not been deleted; it can now be closed or retired.
+
+## D0 D0 feeddown from the full CERNBox signal
+
+`scripts/simulation/dd_feeddown.py` reads `nominal.root` and
+`nominal_m4.root` directly from `~/cernbox/tmp`. This optional ROOT analysis
+requires Python with numpy, uproot and matplotlib:
+
+```sh
+python scripts/simulation/dd_feeddown.py
+# Override locations with --input-dir and --output-dir.
+```
+
+It computes the momentum of either D0 in the D0 D0 rest frame, after omitting
+the bachelor pion from Tcc -> D0 D0 pi. It retains **every stored signal event**
+and its Dalitz weight, with no acceptance, Dpi or reconstructed-parent cut.
+The nominal 4 MeV cutoff is relative to the D0 D*+ threshold; the extended
+cutoff is an absolute parent mass of 4 GeV. Truth and mass-constrained
+reconstruction are shown, with reconstructed contributions separated by
+generated mass below/above the D0 D*+ threshold. This is the simulated
+D0 D0 pi feeddown channel, not an added inclusive charm background.
+
+Outputs under `plots/simulation/dd_feeddown/` are a PNG/PDF comparison,
+JSON with full-range 2 MeV/c histograms (sumw and sumw2), metadata and checks,
+and one NPZ per sample with event IDs, weights, truth/reconstructed k and
+parent truth mass. Curves have unit area separately for each sample; they
+compare shapes and do not assign an absolute production rate. Linear panels
+zoom to 160 MeV/c; logarithmic panels and saved bins cover the full range.
+The calculation is checked with an independent Lorentz boost, the
+three-body invariant identity and conservation of total histogram weight.
+
+The scientific report was revised section by section on 1 December 2026.
+Its main text explains the purpose, method and interpretation of each study;
+formulas, numerical settings and detailed checks remain in the appendices.
+The report includes the full-signal D0 D0 momentum and threshold-split D-pion
+mass-difference figures, with their histogram JSON in `reference/`. These
+figures and summaries are sufficient to rebuild the report without reading
+the CERNBox event files. The original 25 November numbers are preserved.
+
+### Experimental-style D* sWeights
+
+The standalone [D* sWeight analysis](dstar_sweights/README.md) reuses both CERNBox
+samples without rerunning generation, smearing or D0 constraints. It reconstructs
+an image-derived mixture, calibrates the D* peak, validates continuous sWeights,
+and saves signed parent-mass spectra and event-aligned ROOT companions. Its report
+is written to `results/simulation/dstar_sweights/report.pdf`; interpretation and
+package-interface limitations are documented with the analysis. All sWeight figures
+use Julia `theme(:boxed)`, with full fit models and filled signal components.
+Its `config.toml` owns shared settings and `run.jl` rebuilds the study from inputs.

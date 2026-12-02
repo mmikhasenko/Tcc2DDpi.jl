@@ -83,10 +83,12 @@
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{15pt}
 \setlength{\emergencystretch}{3em}
-\floatplacement{figure}{H}
+\floatplacement{figure}{htbp}
 \AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{4pt}}
 \let\oldsection\section
 \renewcommand{\section}{\Needspace{5\baselineskip}\oldsection}
+\let\oldsubsection\subsection
+\renewcommand{\subsection}{\Needspace{5\baselineskip}\oldsubsection}
 \usepackage{seqsplit}
 \setmathfont{texgyretermes-math.otf}[version=bold]
 \AtBeginDocument{\hypersetup{pdftitle={Fast simulation of the Tcc+ lineshape at LHCb}}}
@@ -110,175 +112,184 @@
   \apptocmd{\@title}{\par {\large #1 \par}}{}{}
 }
 \makeatother
-\subtitle{Scientific validation and model limitations}
+\subtitle{What is simulated, what is checked, and what the results mean}
 \author{Mikhail Mikhasenko}
-\date{25 November 2026}
+\date{Reference study: 25 November 2026\\Readability revision and feeddown studies: 1 December 2026}
+
 
 \begin{document}
 \maketitle
-\noindent\textit{Reference study of 25 November 2026. Numerical results and figures below are preserved from the original million-event sample; the Julia migration does not regenerate or retune that sample.}\par
 
-\section{Result and intended use}\label{result-and-intended-use}
+\noindent\textit{The resolution and selection results use the original
+million-event study of 25 November 2026. The 4 GeV extension was added on
+29 November; the full-signal pair distributions were added on 1 December.
+This revision changes the explanation and presentation, without retuning
+or regenerating those samples.}
 
-A reproducible one-million-event Julia simulation and ROOT TTree are
-available. The tuple retains events before selection and supports
-alternative kinematic cuts without rerunning generation. The theoretical
-model, momentum smearing and mass-only fits have passed numerical tests.
-Detector agreement is approximate: the \(D^0\) control width is
-reproduced, but the \(T_{cc}^{+}\) residual is wider and more biased
-than the published resolution model. Production is an explicitly assumed
-\(\Xi_{cc}^{++}\)-inspired proxy, not a calibrated \(\Xi_{cc}^{++}\)
-prediction. These limitations are material for precision mass/width
-extraction.
+\section{Purpose and main findings}\label{result-and-intended-use}
 
-\section{Generation and
-reconstruction}\label{generation-and-reconstruction}
+The simulation follows \(T_{cc}^+\to D^0D^0\pi^+\), with both
+\(D^0\to K^-\pi^+\), from a theoretical decay distribution to measured
+track momenta and reconstructed masses. Its purpose is to understand how
+momentum resolution, D-mass constraints and kinematic cuts change the
+observed signal. Keeping every event before selection also lets us examine
+new observables without generating the decay again.
 
-Let \(M=m(D^0D^0\pi^+)\), \(S=M^2\), \(x=m^2(D_1\pi)\) and
-\(y=m^2(D_2\pi)\). The threshold offset is \(e=M-m_{D^{*+}}-m_{D^0}\),
-expressed in MeV for calls to the amplitude code. Separate the decay
-amplitude \(\mathcal V\) from the coupled-channel denominator:
+The central result is that constraining both reconstructed D candidates
+to the known D mass greatly sharpens the parent-mass measurement. In the
+nominal selected sample, the RMS of the reconstruction error falls from
+10.782 MeV to 0.490 MeV. The remaining resolution is strongly influenced by
+the bachelor pion and by the assumed track-direction uncertainties.
+Matching the D-mass width alone does not reproduce the published
+\(T_{cc}^+\) response: the simulated parent-mass residual remains broader
+and has a small positive mean.
 
+These features make the sample useful for comparing selections and
+understanding feeddown shapes. Its detector response and production
+spectrum are approximate, so it is not by itself a calibrated model for
+a precision mass, width or cross-section measurement.
+
+The report first explains the event chain and its numerical checks, then
+compares the detector response with reference data. It next studies cuts
+and detector variations, before turning to the extended-mass and
+full-signal pair distributions. Exact formulas, inputs and validation
+records are collected in the appendices.
+
+\section{From the decay model to reconstructed events}\label{generation-and-reconstruction}
+
+\subsection{What is generated}
+
+Each event starts with a parent mass \(M=m(D^0D^0\pi^+)\). We quote this
+mass relative to the \(D^0D^{*+}\) threshold as
 \[
-\mathcal A(M;x,y)=\frac{\mathcal V(M;x,y)}{D_{\mathrm I}(e;\delta m_0)},\qquad
-\rho_1(M)=\int |\mathcal V(M;x,y)|^2\,d\Phi_3.
+e=M-m_{D^0}-m_{D^{*+}},\qquad
+m_{D^0}+m_{D^{*+}}=3.8750858\,\mathrm{GeV}.
 \]
+The nominal sample covers \(-5.8<e<4.0\,\mathrm{MeV}\). The extended
+sample has the same lower limit and reaches \(M=4\,\mathrm{GeV}\).
+Thus ``4 MeV'' and ``4 GeV'' describe different upper limits, not different
+units for the same cut. Each sample contains one million generated events.
 
-After integration over the overall orientation, the source convention is
-\(d\Phi_3=dx\,dy/(128\pi^3M^2)\) inside the physical Dalitz boundary.
-Constant spin and identical-particle factors follow the inherited
-implementation {[}7,9{]}. The decay matrix element contains both
-\(D^{*+}\) contributions, their interference and kinematic spin factors.
-The denominator includes the charged-pion, neutral-pion and radiative
-channels, with \(\delta m_0=-0.3592\,\mathrm{MeV}\) and zero
-inverse-coupling correction.
+The existing coupled-channel amplitude [7,9] supplies the parent-mass
+spectrum and the distribution of momentum among the three daughters.
+It includes both possible \(D^{*+}\to D^0\pi^+\) contributions and their
+interference. Keeping that coherent amplitude matters because either
+identical D meson can pair with the bachelor pion; choosing one history
+at generation would discard part of the decay model. The nominal model
+parameter is \(\delta m_0=-0.3592\,\mathrm{MeV}\).
 
-\textbf{Density convention of the existing sample.} The supplied
-intensity is interpreted as a density in \(M\) (equivalently in \(e\)),
-and the conditional Dalitz density is
+The generator draws more configurations near the narrow D* bands to use
+computing time efficiently. Each event therefore carries a weight that
+corrects this sampling choice back to the desired decay density. All
+physics plots and efficiencies in this report use those weights. They
+are not cross-section or luminosity weights. The parent spectrum is
+sampled as a density in \(M\), rather than \(M^2\); the exact convention
+and possible reweighting are specified in Appendix~\ref{technical-implementation}.
 
-\[
-\frac{dN}{dM}\propto\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2},\qquad
-p(x,y\mid M)=\frac{|\mathcal V(M;x,y)|^2}{128\pi^3M^2\rho_1(M)}.
-\]
+\begin{figure}[H]
+\centering
+\includegraphics[width=.68\linewidth]{figures/dalitz.png}
+\caption{The generated decay population in the two D-pion masses. The two pairings are treated symmetrically and their interference is included. This plot integrates over the nominal parent-mass spectrum; it is a decay distribution before detector effects.}
+\label{fig:dalitz}
+\end{figure}
 
-Their product therefore gives
+\subsection{Why a production model is needed}
 
-\[
-\frac{dN}{dM\,d\Phi_3}\propto|\mathcal A|^2,
-\qquad
-\frac{dN}{dS\,d\Phi_3}\propto\frac{|\mathcal A|^2}{2M}.
-\]
+The decay amplitude specifies the event in the parent rest frame. Track
+resolution and laboratory cuts also depend on how fast the parent moves
+and in which direction, so a production model is needed to boost the event
+into the laboratory.
 
-\Needspace{7\baselineskip}
+We use a simple forward-production spectrum, motivated broadly by
+\(\Xi_{cc}^{++}\) production, with a transverse-momentum scale of 5 GeV
+and uniform rapidity between 1.5 and 5.5. This is an assumed proxy, not a
+fit to a numerical \(\Xi_{cc}^{++}\) distribution or to the Tcc data.
+Its interpretation is inspired by 13 TeV collisions; a measured mixture
+of 7, 8 and 13 TeV production is not supplied. Because this assumption can
+change the fraction passing cuts, we vary it later and store its density
+for reweighting.
 
-If instead the intended definition is
-\(dN/(dS\,d\Phi_3)\propto|\mathcal A|^2\), with a constant production
-factor in \(S\), the corresponding mass spectrum is
+\subsection{How detector effects and the mass fit are applied}
 
-\[
-\left.\frac{dN}{dM}\right|_{\text{constant production in }S}
-\propto 2M\,\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2}.
-\]
+Both D mesons decay to K-pion pairs, giving five charged tracks including
+the bachelor pion. The simulation perturbs each track's inverse momentum
+and two direction slopes with Gaussian noise. Their widths depend on
+momentum and approximate an LHCb-like tracking response. The horizontal
+angular model is motivated by local RapidSim inputs; the vertical
+response is assumed. The numerical choices are given in
+Appendix~\ref{generation-production-and-detector-response}.
 
-That convention can be obtained by multiplying the existing event
-weights by \(M/M_{\rm ref}\) and renormalizing, for any fixed reference
-mass \(M_{\rm ref}\). It has not been applied to the results in this
-note; the factor varies by about \(0.25\%\) across the generated
-interval. This distinction concerns the parent-mass measure, not the
-Dalitz amplitude. The sampling algorithm is summarized in Appendix A.
+We reconstruct the event in two ways. The \emph{raw} reconstruction uses
+the smeared momenta directly. The \emph{mass-constrained} reconstruction
+adjusts each D's daughter momenta, according to their uncertainties,
+until its K-pion mass equals the nominal D mass. This removes much of the
+uncertainty in the D masses before combining them with the bachelor pion.
+The fit uses measured quantities and their covariance; it does not use
+truth momenta or impose a vertex constraint. Both reconstructions are
+saved, so their effect can be compared on the same events.
 
-Production uses
-\(f(p_{\mathrm T})\propto p_{\mathrm T}/[1+(p_{\mathrm T}/(5\,\mathrm{GeV}))^2]^3\),
-uniform y in {[}1.5,5.5{]} and uniform \(\phi\), with
-\(p_{\mathrm T}\)\textless40 GeV. The omitted unbounded-model tail is
-0.024\%. The normalized joint production PDF is stored. This covers the
-measured forward \(\Xi_{cc}^{++}\) fiducial region broadly; it is not a
-cross-section prediction. No \(T_{cc}^{+}\) \(p_{\mathrm T}\) tuning was
-done. No trustworthy numerical \(\Xi_{cc}^{++}\) distribution was
-obtained within the bounded reference search; this remains the principal
-production limitation. Nominal energy interpretation is 13 TeV-inspired;
-no separately validated 7/8 TeV spectra or luminosity mixture are
-supplied.
+Throughout the report, a mass \emph{residual} means reconstructed minus
+generated mass. Its spread measures reconstruction error. The spread of
+the reconstructed \emph{spectrum} also contains the physical lineshape
+and depends on the generated mass range. These two widths answer
+different questions.
 
-Tracks are independently Gaussian-smeared in \((q/p,t_x,t_y)\). The
-momentum and angular widths depend on momentum; their equations and
-input values are collected in Appendix B. The horizontal angular model
-follows local RapidSim {[}4{]}, while the vertical difference is
-assumed. Covariances are propagated analytically and evaluated at
-measured parameters in the fit.
+\section{Checking that the simulation implements the model}\label{correctness-and-reproducibility}
 
-For each D, the iterative equality-constrained least-squares step is
-anchored to the original measured six-vector and fixed measured
-covariance, minimizing
+Before comparing with data, we test whether the generated events reproduce
+the intended mathematical model. An independent numerical integration of
+the decay amplitude provides the reference D-pion distribution at fixed
+parent mass. The weighted simulation agrees with that calculation
+(Figure~\ref{fig:theory}). The parent-mass projection also agrees with the
+input spectrum. These checks test the sampling and weights without using
+the detector model.
 
-\[
-\chi^2=(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}})^{\!T}
-C^{-1}(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}}),
-\qquad m(K^-\pi^+)=m_{D^0}^{\mathrm{nominal}}.
-\]
+We then check the event and reconstruction calculations. Four-momentum is
+conserved, the stored particles satisfy their mass shells, and all one
+million nominal events have converged D-mass fits. Reopening the ROOT file
+and recomputing masses and selection flags checks that the saved sample
+contains the intended result. Repeated small runs reproduce the same
+event stream. Detailed tolerances and numerical results are retained in
+Appendix~\ref{validation-record}.
 
-The covariance is propagated as \(C_{\symbf p}=J C_{\symbf u}J^T\), with
-\(J=\partial\symbf p/\partial\symbf u\). Both raw and constrained tracks
-are retained. There is no vertex constraint. Nonlinear transformations
-can produce nonzero mass-residual means even with centered parameter
-noise; the measured bias below is retained, not silently corrected.
+The nominal sample has about 795,526 effective weighted events. This is
+the statistical information retained after accounting for unequal event
+weights, rather than a count of events passing cuts. Passing these tests
+establishes that the implementation is consistent with its model; it does
+not establish that the approximate detector model reproduces LHCb data.
 
-\section{Correctness and
-reproducibility}\label{correctness-and-reproducibility}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.73\linewidth]{figures/theory_projection_validation.png}
+\caption{Checking the decay generator at a fixed parent mass, \(e=-0.3592\,\mathrm{MeV}\). Weighted simulated events are compared with an independently integrated D-pion projection. Agreement tests the sampling of the decay amplitude before reconstruction or selection.}
+\label{fig:theory}
+\end{figure}
 
-\begin{itemize}
-\tightlist
-\item
-  Generated events: 1,000,000; effective weighted events: 795,526; mean
-  weight: 0.99914 (expected 1; about 0.00051 MC standard error).
-\item
-  Independent Dalitz integrals agree with cached \(\rho_{\mathrm{thr}}\)
-  at four masses to a few parts per million. Fixed-mass \(D^0\pi^+\)
-  projection: \(\chi^2\) 25.89 over 30 bins for 100,000 events.
-  Million-event mass projection: \(\chi^2\) 57.69 over 63 populated
-  bins.
-\item
-  Zero fit failures. Maximum D mass residual: \(1.22\times10^{-9}\) GeV.
-  Mean fit \(\chi^2\): 1.0003 and 1.0006, consistent with one
-  constraint.
-\item
-  Maximum four-momentum conservation residual: \(2.27\times10^{-11}\)
-  GeV. Independent ROOT reconstruction confirms the masses and
-  constraints. Every stored covariance block passed Cholesky
-  decomposition.
-\item
-  Three of five million track covariances needed a roundoff-level
-  diagonal floor near the singular transverse-track slope chart; none
-  belonged to a selected event. The adjustment is stored. This replaced
-  an initial failed covariance stress test; the full sample was
-  regenerated.
-\item
-  Measured-covariance parameter pulls have means within 0.0008 and
-  widths within 0.0003 of unity. Analytic Jacobian checks, fit
-  stationarity and high-boost/near-transverse tests are automated. Two
-  independent 200-event reruns produced byte-identical event streams.
-\item
-  The ROOT file was reopened independently: TTree DecayTree, 1,000,000
-  entries, 219 branches. Selection flags were recomputed from their
-  constituents. Units and every branch are documented separately.
-\end{itemize}
+\section{Calibrating the response and comparing with data}\label{calibration-and-external-comparison}
 
-\section{Calibration and external
-comparison}\label{calibration-and-external-comparison}
+\subsection{What the D-mass calibration fixes}
 
-The discovery paper {[}1{]} states a \(D^0\to K^-\pi^+\) mass resolution
-of 7 MeV without specifying its precise width convention there. We chose
-the central 68.27\% half-width for approximate calibration. A
-50,000-event pilot gave widths 7.478 and 7.793 MeV; multiplying all
-three parameter resolutions by the single factor 0.9168 sets their
-average near 7 MeV. No further tuning was done. Width convention and
-omitted selections limit the interpretation of this calibration.
+We set the overall detector scale using the approximately 7 MeV
+\(D^0\to K^-\pi^+\) mass resolution quoted in the discovery paper [1].
+Because that statement does not specify a precise width convention, we
+use half the central 68.27\% interval as the calibration target. A
+50,000-event pilot gave widths of 7.478 and 7.793 MeV for the two D
+candidates. Multiplying all three track-parameter resolutions by 0.9168
+brings their average close to 7 MeV; no further tuning is applied.
 
-In the independent larger nominal sample, \(D_1/D_2\) central widths are
-6.992/7.020 MeV; their RMS values are 7.598/7.623 MeV. The distinction
-reflects kinematic mixtures and tails.
+The independent million-event nominal sample gives central widths of
+6.992 and 7.020 MeV. Its larger RMS values, 7.598 and 7.623 MeV, reflect
+the tails and the mixture of track kinematics. This calibration sets one
+overall scale. It does not separately determine momentum and angular
+uncertainties, and it does not fix the shape of the parent-mass response.
 
+\subsection{What remains after the D-mass constraints}
+
+The following results use the nominal kinematic selection described in
+Section~\ref{selection-demonstration}. Comparing raw and constrained
+residuals shows the large gain from the known D masses. Smearing only the
+bachelor pion, or only the D candidates, then helps identify where the
+remaining uncertainty enters.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lr@{}}
 \toprule\noalign{}
@@ -297,59 +308,102 @@ Published double-Gaussian RMS & 0.3974 MeV \\
 Published central 68\% half-width & 0.3307 MeV \\
 \end{longtable}
 }
+The bachelor-only calculation accounts for roughly 75\% of the variance
+estimated from these isolated contributions. This is a diagnostic of the
+response: the cuts are fixed using the fully reconstructed event, so the
+separate contributions need not add as independent variances.
 
-The published mixture {[}2{]} uses
-\(\sigma_1=1.05\times263\,\mathrm{keV}\), \(\sigma_2=2.413\sigma_1\) and
-narrow fraction 0.778. For truth masses within \(\pm\) 50 keV of the
-pole, the simulated residual RMS is 0.4679 \(\pm\) 0.0024 MeV, about
-18\% above the published near-threshold RMS. This restricted comparison
-avoids conflating resolution with the high-mass tail. Over the entire
-generated range, the fast simulation RMS is about 23\% larger, its
-central width about 38\% larger, and its mean is +63 keV. Its centered
-fraction beyond \(\pm\) 1 MeV is 4.57\%, compared with 2.98\% for the
-published model. Thus reproducing the \(D^0\) width does \textbf{not}
-validate the \(T_{cc}^{+}\) resolution shape. The omitted
-production-vertex constraint, approximate slope model and assumed
-production affect this comparison; no unique cause is established. An
-overall scale change alone cannot simultaneously fix all these features.
+The residual mean is \(+0.0628\,\mathrm{MeV}\), or about +63 keV.
+Centered Gaussian errors in track parameters need not give a centered
+mass error, because converting momenta into invariant masses is
+nonlinear. The simulated mean is retained rather than corrected away.
 
-Bachelor smearing supplies roughly 75\% of the selected residual
-variance when estimated from isolated contributions; the contributions
-are diagnostic, with cuts fixed on the fully reconstructed sample, and
-are not exactly independent after selection. A 100,000-event fixed-mass
-\(D^{*+}\) control sample gives mass-difference RMS 0.504 MeV and
-D-mass-constrained RMS 0.500 MeV after its stated cuts. No comparable
-absolute experimental \(D^{*+}\) width was verified, so this is a
-control prediction rather than a calibration claim.
+\subsection{Does the parent resolution agree with the published response?}
 
-The local HEPData \(p_{\mathrm T}\) cross-check gives a descriptive
-\(\chi^2\) 1.97 in four bins after area normalization. This is
-qualitative only: the bin covariance is unavailable, the selection is
-incomplete, and the small \(T_{cc}^{+}\) data sample was not used for
-tuning. The local HEPData \(D^0\pi^+\) overlay is likewise a qualitative
-cross-check; theoretical validation instead uses independent quadrature.
+We compare the simulated residual with the double-Gaussian response used
+in the published Tcc study [2]. Its RMS is 0.3974 MeV. Restricting the
+simulation to generated masses within 50 keV of \(\delta m_0\) gives an
+RMS of \(0.4679\pm0.0024\,\mathrm{MeV}\), about 18\% larger. This narrow
+mass interval makes the comparison less sensitive to the production tail.
+Across the full nominal mass range, the simulated RMS is about 23\%
+larger and its central width about 38\% larger. The centered fraction
+outside \(\pm1\,\mathrm{MeV}\) is 4.57\%, compared with 2.98\% in the
+published model.
 
-\section{Selection demonstration}\label{selection-demonstration}
+The conclusion is that matching the D width is insufficient to validate
+the parent resolution. The missing vertex constraint, the assumed angular
+response and the production spectrum are possible contributors; this
+study does not isolate a unique cause. A single overall scale adjustment
+cannot make the width, tails and mean agree simultaneously.
 
-The nominal subset has 97,512 entries and about 77,978 effective events.
-The published daughter \(p_{\mathrm T}\)\textgreater250 MeV, D
-\(p_{\mathrm T}\)\textgreater1 GeV, D mass \(\pm\) 65 MeV and
-\(D^0\pi^+\) upper window are included. Acceptance \(2<\eta<5\) is
-applied to every measured track. Daughter p\textgreater2 GeV and
-bachelor p\textgreater1 GeV, \(p_{\mathrm T}\)\textgreater200 MeV are
-explicit working assumptions, not attributed to the papers. Nominal
-efficiency is relative to the finite generated domain, not the full LHCb
-efficiency.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth]{figures/published_resolution_comparison.png}
+\caption{The reconstructed parent-mass error compared with the published response. The restricted truth-mass sample tests the response close to the resonance, while the full sample includes its mass dependence. The remaining mismatch limits precision use of this detector model.}
+\label{fig:response}
+\end{figure}
 
-\Needspace{18\baselineskip}
+\subsection{What the additional comparisons tell us}
 
+A fixed-mass \(D^{*+}\to D^0\pi^+\) control removes natural-width
+broadening and tests the same reconstruction chain in a simpler decay.
+For 100,000 generated events and the control cuts in the appendix, the
+mass-difference RMS is 0.504 MeV without the D constraint and 0.500 MeV
+with it. This is a prediction of the response model; no directly
+comparable experimental D* width was verified for calibration.
+
+The local HEPData comparisons provide a broader shape check. The
+area-normalized Tcc transverse-momentum comparison gives a descriptive
+\(\chi^2=1.97\) in four bins; the D-pion overlay is also qualitative.
+Neither is used for tuning. Missing bin covariance, incomplete selection
+modelling and the limited data sample prevent interpreting these plots as
+precision validation. The independent quadrature comparison above remains
+the check of the decay generator itself.
+
+\section{How selections change the signal}\label{selection-demonstration}
+
+The goal here is to separate two effects of a cut: it changes how many
+events survive, and it can change which part of the lineshape or detector
+response is retained. We first compare the generated spectrum before and
+after selection, then add detector smearing. In the nominal mass range,
+smearing is the larger change in the observed shape
+(Figure~\ref{fig:effects}).
+
+The nominal selection applies forward acceptance to all five tracks,
+transverse-momentum requirements to the D candidates and their daughters,
+a D-mass window and a D-pion upper window. It also includes assumed
+track-momentum and bachelor-pion thresholds. All cuts use reconstructed
+quantities. The exact values and their origins are in
+Appendix~\ref{selections-control-sample-and-numerical-settings}; vertex,
+trigger and particle-identification efficiencies are not included.
+
+There are 97,512 selected entries, corresponding to about 77,978 effective
+weighted events. The weighted efficiency is 9.816\% of the finite
+generated sample. This is a comparison within the simulation's mass and
+production domain, not the total LHCb detection efficiency.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth]{figures/effect_separation.png}
+\caption{Separating the physical lineshape, selection and detector smearing. Comparing selected truth with all truth isolates the shape effect of cuts; comparing truth with reconstruction exposes the additional broadening. Curves are normalized separately, so the plot does not show the loss of yield.}
+\label{fig:effects}
+\end{figure}
+
+\subsection{Reading the cut and production variations}
+
+In the table, efficiency measures retained weighted yield. The mode is
+the location of the reconstructed peak relative to threshold. Residual RMS
+measures reconstruction error, whereas spectrum RMS measures the spread
+of the full reconstructed distribution. The latter depends on the upper
+mass cutoff and is not an intrinsic resonance width. Quoted uncertainties
+are Monte Carlo statistical errors.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Variation
@@ -384,46 +438,47 @@ Production \(p_0=6\,\mathrm{GeV}\) & 14.064 \(\pm\) 0.046 & -0.262
 \(\pm\) 0.021 & 0.498 & 1.138 \(\pm\) 0.005 \\
 \end{longtable}
 }
+The strongest change comes from the bachelor-pion transverse-momentum
+cut. Raising it from 200 to 500 MeV removes about 90\% of the nominal
+weighted yield and increases residual RMS from 0.490 to 0.601 MeV. A
+harder pion requirement therefore does not automatically improve this
+mass resolution. The apparent mode shift is not compelling at the quoted
+Monte Carlo precision.
 
-Modes are measured relative to the \(D^{*+}D^0\) threshold with 25 keV
-histogram bins and 50 keV Gaussian smoothing. Their uncertainties and
-full-lineshape RMS errors use 100 Poisson-bootstrap replicas. They are
-descriptive statistics, not fitted resonance parameters. The full RMS
-depends on the generated upper mass cutoff and must not be confused with
-an intrinsic width or detector sigma. Efficiency errors use weighted
-Bernoulli influence variances, retaining numerator/denominator
-correlation. Bin errors use sums of squared weights.
+Raising the D transverse-momentum requirement to 2 GeV has little further
+effect after the nominal cuts. Restricting all tracks to a narrower
+rapidity acceptance modestly improves the residual width. Changing the
+production scale from 5 GeV to 4 or 6 GeV has a large effect on efficiency
+(5.85\% or 14.06\%) and a much smaller effect on residual RMS (0.483 or
+0.498 MeV). This is why a realistic production model matters particularly
+for yield and efficiency predictions.
 
-The bachelor \(p_{\mathrm T}\)\textgreater500 MeV variation loses about
-90\% of nominal weighted yield and broadens the residual RMS from 0.490
-to 0.601 MeV. Its mode shift is not compelling at the quoted Monte Carlo
-precision. Tightening D \(p_{\mathrm T}\) to 2 GeV adds little after the
-nominal bachelor requirement. Narrower track acceptance modestly
-improves resolution. Changing \(p_0\) from 5 to 4/6 GeV moves efficiency
-substantially (5.85\%/14.06\%) but changes residual RMS much less
-(0.483/0.498 MeV). These are conditional findings for this model, not
-universal detector statements.
+Additional rapidity reweightings give efficiencies of 8.65\% and 9.01\%,
+with residual RMS values of 0.511 and 0.474 MeV. An assumed weak correlation
+between transverse momentum and rapidity gives 9.79\% and 0.494 MeV.
+These are tests of sensitivity to production assumptions, not measurements
+of the production spectrum or its correlations.
 
-Additional normalized rapidity tilts \(\exp[\pm0.5(y-3.5)]\) give
-efficiencies 8.65\%/9.01\% and residual RMS 0.511/0.474 MeV. A weak
-\(p_{\mathrm T}\)-y correlation stress test gives 9.79\% and 0.494 MeV.
-These stress tests do not establish a measured correlation.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth]{figures/alternative_selections.png}
+\caption{How the reconstructed lineshape responds to kinematic cuts and production reweighting. The table gives the accompanying yield loss and resolution changes; shifts of a histogram peak should not be read as fitted resonance-mass shifts.}
+\label{fig:selections}
+\end{figure}
 
-The effect-separation plot shows intrinsic truth, selected truth,
-preselection smearing and combined selection+smearing. Within this
-narrow mass region, detector broadening dominates the change;
-efficiency-vs-mass and Dalitz plots expose possible selection
-distortions with limited precision in sparsely populated tails.
+\section{Which detector assumptions matter most?}\label{detector-systematic-studies}
 
-\section{Detector systematic studies}\label{detector-systematic-studies}
+To identify the parts of the response that deserve better calibration,
+we vary the momentum uncertainty and each angular uncertainty separately
+by \(\pm20\%\), and the overall resolution scale by \(\pm10\%\). Each
+variation uses 50,000 events with the same underlying random draws as its
+nominal comparison. This makes changes in the result easier to distinguish
+from sampling noise. Events are allowed to move into or out of the
+selection when the detector response changes.
 
-50,000 common-random-number events per variation, compared with the
-first 50,000 nominal events. These are sensitivity variations, not
-externally calibrated one-sigma nuisance intervals. Independent momentum
-and slope widths change \(\pm\) 20\%, global scale \(\pm\) 10\%. Paired
-Poisson bootstrap gives uncertainty on the RMS change, including
-selection migration.
-
+These variation sizes are deliberately chosen sensitivity tests. They
+are not measured one-standard-deviation uncertainties and should not be
+combined into an experimental systematic-error estimate.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
@@ -462,151 +517,177 @@ Global scale: \(+10\%\) & 0.5420 & +0.0507 \(\pm\) 0.0009 & +0.0133
 \(\pm\) 0.0008 \\
 \end{longtable}
 }
+Changing the track-direction resolution has a larger effect on the
+parent-mass residual than the same fractional change in inverse-momentum
+resolution. The mean also moves when the resolution changes, consistent
+with nonlinear mass reconstruction. Together with the bachelor-only study,
+this points to bachelor-pion and angular-response modelling as priorities
+for improving the simulation. The large benefit of D-mass constraints is
+stable across these tests; the exact tails, means and efficiencies remain
+model dependent.
 
-Angular variations affect this low-Q mass resolution more strongly than
-a comparable fractional variation of \(q/p\) resolution. The bias also
-changes with resolution scale, consistent with nonlinear reconstruction;
-it is not removed from the sample. Robust outcomes are the large benefit
-of mass constraints and the strong influence of bachelor/angle
-modelling. Absolute resolution tails, peak shifts and efficiencies
-remain model dependent.
-
-\section{Limitations and next scientific
-use}\label{limitations-and-next-scientific-use}
-
-No tracking efficiency, material interactions, radiation,
-vertex/impact-parameter selection, trigger, PID, multivariate response,
-occupancy, duplicate-track rejection, or background model is supplied.
-No magnetic polarity dependence, charge asymmetry, or track-to-track
-covariance is modelled. Common vertex constraints can improve angular
-precision and are a plausible missing ingredient, but are outside the
-requested four-vector-only fit. The covariance diagonal floor is purely
-numerical. Fits and all nominal selections remain free of truth input.
-
-Use the tuple to study relative kinematic-cut effects, carrying
-production and detector variations alongside nominal results. Do not use
-it alone to extract a precision physical \(T_{cc}^{+}\) mass/width or an
-absolute cross section. A stronger production calibration requires
-numerical \(\Xi_{cc}^{++}\) or generator distributions; stronger
-detector calibration requires comparable \(D^{*+}\) control data or
-measured track-parameter covariances. These improvements are not
-blockers to using the functioning, validated approximate simulation.
-
-Source provenance, exact software commands and branch definitions are in
-\path{scripts/simulation/reference/SOURCES.md}, \texttt{README.md} and
-\texttt{BRANCHES.md}. All scientific and numerical sources used are
-listed below. The original repositories were not modified.
-
-\section{Use of artificial
-intelligence}\label{use-of-artificial-intelligence}
-
-The project brief was prepared by Mikhail Mikhasenko in a verbal
-conversation with ChatGPT lasting approximately 15 minutes. Codex
-implemented the project in about one hour on a local PC. These are
-approximate workflow durations.
-
-\clearpage
-
-\section{Validation figures}\label{validation-figures}
-
-All physics distributions below use event weights.
-
-\begin{figure}
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio,alt={Weighted generated Dalitz distribution, integrated over the generated parent-mass spectrum. Axes are masses rather than squared masses.}]{figures/dalitz.png}
-\caption{Weighted generated Dalitz distribution, integrated over the
-generated parent-mass spectrum. Axes are masses rather than squared
-masses.}
-\end{figure}
-
-\begin{figure}
-\centering
-\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio,alt={Fixed-parent-mass weighted projection compared with independent numerical quadrature at e=-0.3592\textbackslash,\textbackslash mathrm\{MeV\}.}]{figures/theory_projection_validation.png}
-\caption{Fixed-parent-mass weighted projection compared with independent
-numerical quadrature at \(e=-0.3592\,\mathrm{MeV}\).}
+\includegraphics[width=.95\linewidth]{figures/detector_systematics.png}
+\caption{Sensitivity to the assumed track response. Common random draws make the differences between variations more precise. The curves show which response components matter; the chosen variation ranges are not calibrated detector uncertainties.}
+\label{fig:systematics}
 \end{figure}
 
 \clearpage
+\section{Extending the parent mass to 4 GeV}\label{extended-mass-momentum}
 
-\begin{figure}
+The nominal sample stops only 4 MeV above the DD* threshold. To study
+relative momenta farther into the continuum, a second million-event sample
+was generated on 29 November with \(M\leq4\,\mathrm{GeV}\), equivalent
+to \(e\leq124.9142\,\mathrm{MeV}\). The detector and production settings
+are unchanged. This extension has about 820,717 effective weighted events
+and no failed D-mass fits.
+
+The existing model continues its spectral function above the nominal
+range using a two-body continuation. It is not a new fit to the high-mass
+region. The coherent three-body amplitude is retained in the event
+weights, which remain necessary: near the endpoint their mean is
+\(1.035\pm0.003\). Details of the grid and batch generation are recorded
+in Appendix~\ref{validation-record}.
+
+\subsection{D against a reconstructed D-pion pair}
+
+The first extended-mass study asks what produces a reconstructed
+\(D\)--\((D\pi)\) relative momentum above threshold. It keeps events
+with reconstructed parent mass above \(m_D+m_{D^*}\), with no other
+cuts. Of the two D-pion combinations, the one closest to the D* mass is
+used as the pair; the other D is the spectator. The plotted momentum is
+the momentum of either object in the reconstructed parent rest frame.
+This observable is distinct from the D-D pair momentum in the next section.
+
+Splitting the events by generated parent mass identifies their origin.
+Of the selected weighted events, 9.3\% started below DD* threshold and
+crossed it through reconstruction smearing; 90.7\% started above it.
+These fractions describe this mass range and selection. They are not
+branching fractions, and the threshold split is not a separation of
+amplitudes.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio,alt={Separation of the intrinsic lineshape, selection effects, and detector smearing. Each curve is normalized independently.}]{figures/effect_separation.png}
-\caption{Separation of the intrinsic lineshape, selection effects, and
-detector smearing. Each curve is normalized independently.}
-\end{figure}
-
-\begin{figure}
-\centering
-\includegraphics[width=0.75\linewidth,height=\textheight,keepaspectratio,alt={Mass-residual comparison with the published double-Gaussian response, including the restricted generated-mass interval centred on \textbackslash delta m\_0=-0.3592\textbackslash,\textbackslash mathrm\{MeV\}.}]{figures/published_resolution_comparison.png}
-\caption{Mass-residual comparison with the published double-Gaussian
-response, including the restricted generated-mass interval centred on
-\(\delta m_0=-0.3592\,\mathrm{MeV}\).}
-\end{figure}
-
-\clearpage
-
-\begin{figure}
-\centering
-\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio,alt={Reconstructed lineshapes under alternative kinematic selections and production reweighting.}]{figures/alternative_selections.png}
-\caption{Reconstructed lineshapes under alternative kinematic selections
-and production reweighting.}
-\end{figure}
-
-\begin{figure}
-\centering
-\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio,alt={Resolution sensitivity to independent detector variations. These are model sensitivity studies, not measured one-standard-deviation nuisance intervals.}]{figures/detector_systematics.png}
-\caption{Resolution sensitivity to independent detector variations.
-These are model sensitivity studies, not measured one-standard-deviation
-nuisance intervals.}
-\end{figure}
-
-\clearpage
-
-\section{Extended-mass momentum study}\label{extended-mass-momentum}
-
-This additional study (29 November 2026) uses a new million-event sample,
-\texttt{nominal\_m4}, with generated parent mass up to
-\(M_{\max}=4\,\mathrm{GeV}\); the preceding reference results are unchanged.
-Keep every reconstructed event with
-\(M_{\rm reco}>m_{D^{*+}}+m_{D^0}\), without other selection cuts.
-Choose the reconstructed \(D\pi\) pair closest to \(m_{D^{*+}}\), and
-let \(m_a\) be that pair mass and \(m_b\) the other fitted D mass.
-The breakup momentum is
-\[
- k=\frac{\sqrt{[M_{\rm reco}^2-(m_a+m_b)^2]
-                    [M_{\rm reco}^2-(m_a-m_b)^2]}}{2M_{\rm reco}}.
-\]
-For on-shell \(D^*D\) at \(M_{\max}\), this gives
-\(k^*=495.6\,\mathrm{MeV}/c\). It is a reference boundary, not a hard
-reconstructed endpoint: the pair can be off shell and momenta are smeared.
-Of the weighted selected events, 9.3\% were generated below the
-\(D^*D\) threshold (resolution migration), and 90.7\% above it (the
-production continuum). These fractions depend on the mass range and
-selection; they are not branching fractions.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/breakup_momentum_m4.png}
-\caption{Reconstructed breakup momentum for the extended sample, split
-by generated parent mass relative to the \(D^*D\) threshold. Stored
-importance weights are applied; the dashed line marks the on-shell
-reference associated with the 4 GeV generated-mass cutoff.}
+\includegraphics[width=1\linewidth]{figures/breakup_momentum_m4.png}
+\caption{Reconstructed \(D\)--\((D\pi)\) momentum for the 4 GeV sample, after requiring the reconstructed parent to lie above DD* threshold. The two components separate migration from below threshold and events generated above it. The on-shell reference \(k^*=495.6\,\mathrm{MeV}/c\) corresponds to the generated upper mass limit; off-shell pair masses and smearing prevent it from being a strict reconstructed endpoint.}
 \label{fig:breakup-momentum-m4}
 \end{figure}
 
-The grid retains 2 keV spacing through 4 MeV above threshold and uses
-50 keV spacing beyond it, ending at 124.9142 MeV above threshold.
-Ten batches of 100,000 events use seeds 20261124 through 20261133;
-all other settings follow the reference sample. The coherent Dalitz
-amplitude and event weights are retained. The existing spectral-function
-continuation is not a new high-mass fit: near the endpoint its Dalitz
-weight mean is \(1.035\pm0.003\), so weighting remains necessary.
-Generation and reconstruction on four threads, including preparation and
-merging but excluding Julia startup and ROOT export, took 72 seconds.
-The effective weighted count is 820,717, with zero fit failures.
+\clearpage
+\section{Full-signal feeddown and D-pion mass differences}\label{full-signal-feeddown}
+
+For these studies, added on 1 December, we read the two existing CERNBox
+samples directly: \path{nominal.root} and \path{nominal_m4.root}.
+Every event is retained with its Dalitz weight. Unlike the preceding
+momentum study, there is no reconstructed-parent threshold cut, and unlike
+the resolution study there is no nominal kinematic selection. The purpose
+is to see the complete pair distributions produced by this decay channel.
+
+\subsection{The D-D momentum when the bachelor pion is omitted}
+
+For feeddown into a D-D pair, we omit the bachelor pion from the pair
+four-vector and calculate \(k(D^0D^0)\): the momentum of either D in the
+D-D rest frame. This tests where the three-body Tcc signal appears when
+only the two D mesons define the observable. It describes the simulated
+\(D^0D^0\pi^+\) channel, not an inclusive charm background.
+
+Figure~\ref{fig:dd-feeddown} shows truth and D-mass-constrained
+reconstruction. The nominal sample concentrates at low relative momentum.
+Extending the parent mass adds a broad higher-momentum contribution,
+mostly from events generated above DD* threshold. Each sample is
+normalized to unit area; the comparison shows shapes, not a prediction of
+relative production yields. The below-threshold fractions of the full
+weighted samples are 68.1\% and 28.8\%, respectively. They differ from
+the 9.3\% migration fraction above because that earlier study required a
+reconstructed parent above threshold.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{figures/dd_feeddown.png}
+\caption{Full-signal \(k(D^0D^0)\) for the nominal (top) and 4 GeV (bottom) samples. Left panels show the low-momentum region; right panels retain the full range on a logarithmic scale. The orange and purple reconstructed components use the same total-sample normalization and add to the reconstructed total. Their split is by generated parent mass at DD* threshold.}
+\label{fig:dd-feeddown}
+\end{figure}
 
 \clearpage
+\subsection{Where the D* structure appears in the mass difference}
 
+We also form
+\[
+\Delta m=m(K^-\pi^+\pi^+)-m(K^-\pi^+)
+\]
+for each D candidate combined with the bachelor pion. Both combinations
+are retained with the event weight; no closest-to-D* choice is made.
+Subtracting the reconstructed K-pion mass reduces the shared D-mass
+uncertainty and makes the D* structure visible near the input mass
+difference \(m_{D^{*+}}-m_{D^0}=145.4258\,\mathrm{MeV}\).
+
+The plot covers \(\pm10\,\mathrm{MeV}\) around this reference. The
+reconstructed curves use unconstrained track momenta for both masses.
+The corresponding D-mass-constrained curves are nearly identical at this
+plot's scale and are retained in the numerical output. Below-threshold
+parents contribute mainly to the lower-mass side of the structure;
+above-threshold parents supply a component concentrated closer to the
+D* reference. Smearing rounds the sharper features seen in truth.
+This is the full decay distribution, including both combinations and
+the natural-width model, rather than the fixed-mass control resolution.
+
+The orange and purple curves share the normalization of the blue total,
+so they add bin by bin. The vertical scale is weighted combinations per
+weighted event per MeV; its integral over the full mass-difference range
+would be two because each event contributes two combinations. It is not
+renormalized to the displayed window.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{figures/dpi_mass_difference_split.png}
+\caption{The full-signal D-pion mass difference, split by generated parent mass below and above DD* threshold. Left: nominal 4 MeV cutoff; right: 4 GeV cutoff. The blue curve is the sum of the reconstructed components; the dashed black curve is the full truth distribution. The vertical dotted line marks the input D*--D mass difference. No selection beyond the displayed mass window is imposed.}
+\label{fig:dpi-split}
+\end{figure}
+
+The new momentum calculation was checked against an independent boost
+into the D-D rest frame and the three-body invariant-mass identity.
+The mass-difference reconstruction was checked against stored masses.
+Histogram checks verify that the split components recover the full
+weighted distributions. Exact bins and the definitions used are saved
+with the report's reference inputs.
+
+\section{What the simulation can support next}\label{limitations-and-next-scientific-use}
+
+The sample supports comparisons of kinematic cuts, studies of the benefit
+of mass constraints, and exploration of the pair distributions produced
+by Tcc feeddown. These uses should keep the production and detector
+variations visible, particularly when interpreting acceptance or
+high-mass tails. The threshold categories used above identify regions of
+generated parent mass; they do not assign separate resonant and
+nonresonant probabilities to the coherent amplitude.
+
+Precision extraction of a physical Tcc mass or width needs a better
+validated response. The most useful next inputs would be comparable D*
+control data or measured track-parameter covariances, including the
+improvement supplied by a common vertex fit. Predicting an absolute yield
+also needs a calibrated production spectrum and efficiencies beyond the
+kinematic cuts used here.
+
+This calculation does not simulate tracking losses, material interactions,
+radiation, vertex or impact-parameter selections, trigger, particle
+identification, occupancy, duplicate-track rejection or backgrounds.
+It also omits polarity dependence, charge asymmetries and inter-track
+correlations. Those omissions explain the scope of the calculation:
+numerically checked event generation with an approximate detector model,
+useful for controlled comparisons but not a replacement for a full
+experimental response.
+
+\section{Use of artificial intelligence}\label{use-of-artificial-intelligence}
+
+Mikhail Mikhasenko prepared the original project brief in an approximately
+15-minute verbal conversation with ChatGPT. Codex implemented the initial
+project in about one hour on a local PC. These durations refer to the
+initial work, not the later validation, extensions or report revisions.
+Codex also assisted with the 1 December pair-distribution studies and this
+section-by-section readability revision.
+
+\clearpage
 \section{References and
 reproducibility}\label{references-and-reproducibility}
 
@@ -669,26 +750,88 @@ reproducibility}\label{references-and-reproducibility}
   experimental references.
 \end{enumerate}
 
-The listed references distinguish inputs actually used from qualitative
-comparisons. Particle constants are inherited from {[}7,9{]} or fixed in
-the local source; a newer PDG edition was not consulted for this
-simulation. GENXICC, PYTHIA and FONLL are discussed through {[}4--6{]}
-but are not executed as dependencies. No claim of using additional
-generator papers or unpublished measurements is made.
 
-The reference study's numerical summaries are retained in
-\path{scripts/simulation/reference/}. Branch definitions and reproduction
-commands are documented beside the simulation scripts in
-\path{scripts/simulation/BRANCHES.md} and \path{scripts/simulation/README.md}.
-The native LaTeX source is assembled and compiled by
-\path{scripts/simulation/build_report.jl}; Python and Pandoc are not required.
-The dependency versions quoted below describe the original reference study,
-not additional requirements for the migrated Julia workflow.
+References [1--3] provide experimental context and comparison values.
+References [4--6] motivate the approximate detector and production models;
+GENXICC, PYTHIA and FONLL are not run in this simulation. References [7,9]
+identify the amplitude and phase-space implementations actually used.
+The local HEPData copies [8] provide qualitative comparisons. Reference [10]
+records the exact numerical inputs and historical results.
+
+To reproduce the report, use
+\path{scripts/simulation/build_report.jl}. The source bundle contains the
+figures and numerical summaries needed to rebuild it without reading the
+large event files. Instructions and branch definitions are in
+\path{scripts/simulation/README.md} and
+\path{scripts/simulation/BRANCHES.md}. The checks and software versions in
+the appendices describe the reference study unless explicitly dated otherwise.
 
 \clearpage
 \appendix
 
 \section{Technical implementation}\label{technical-implementation}
+
+The details in this appendix specify how the events are drawn and fitted.
+They are needed to reproduce or reweight the sample; the physical workflow
+is described in Section~\ref{generation-and-reconstruction}.
+
+\subsection{Amplitude and parent-mass measure}
+Let \(M=m(D^0D^0\pi^+)\), \(S=M^2\), \(x=m^2(D_1\pi)\) and
+\(y=m^2(D_2\pi)\). The threshold offset is \(e=M-m_{D^{*+}}-m_{D^0}\),
+expressed in MeV for calls to the amplitude code. Separate the decay
+amplitude \(\mathcal V\) from the coupled-channel denominator:
+
+\[
+\mathcal A(M;x,y)=\frac{\mathcal V(M;x,y)}{D_{\mathrm I}(e;\delta m_0)},\qquad
+\rho_1(M)=\int |\mathcal V(M;x,y)|^2\,d\Phi_3.
+\]
+
+After integration over the overall orientation, the source convention is
+\(d\Phi_3=dx\,dy/(128\pi^3M^2)\) inside the physical Dalitz boundary.
+Constant spin and identical-particle factors follow the inherited
+implementation {[}7,9{]}. The decay matrix element contains both
+\(D^{*+}\) contributions, their interference and kinematic spin factors.
+The denominator includes the charged-pion, neutral-pion and radiative
+channels, with \(\delta m_0=-0.3592\,\mathrm{MeV}\) and zero
+inverse-coupling correction.
+
+\textbf{Density convention of the existing sample.} The supplied
+intensity is interpreted as a density in \(M\) (equivalently in \(e\)),
+and the conditional Dalitz density is
+
+\[
+\frac{dN}{dM}\propto\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2},\qquad
+p(x,y\mid M)=\frac{|\mathcal V(M;x,y)|^2}{128\pi^3M^2\rho_1(M)}.
+\]
+
+Their product therefore gives
+
+\[
+\frac{dN}{dM\,d\Phi_3}\propto|\mathcal A|^2,
+\qquad
+\frac{dN}{dS\,d\Phi_3}\propto\frac{|\mathcal A|^2}{2M}.
+\]
+
+\Needspace{7\baselineskip}
+
+If instead the intended definition is
+\(dN/(dS\,d\Phi_3)\propto|\mathcal A|^2\), with a constant production
+factor in \(S\), the corresponding mass spectrum is
+
+\[
+\left.\frac{dN}{dM}\right|_{\text{constant production in }S}
+\propto 2M\,\frac{\rho_1(M)}{|D_{\mathrm I}(e;\delta m_0)|^2}.
+\]
+
+That convention can be obtained by multiplying the existing event
+weights by \(M/M_{\rm ref}\) and renormalizing, for any fixed reference
+mass \(M_{\rm ref}\). It has not been applied to the results in this
+note; the factor varies by about \(0.25\%\) across the nominal generated
+interval. This estimate does not apply to the wider 4 GeV sample. This distinction concerns the parent-mass measure, not the
+Dalitz amplitude. The sampling algorithm is given next.
+
+
+\subsection{Drawing weighted decay configurations}
 
 The Julia generator samples \(e\) by exact inversion of the
 piecewise-linear intensity on a \(2\,\mathrm{keV}\) grid; independent
@@ -721,13 +864,37 @@ covariances and selection flags are exported to ROOT. Reproduction
 commands and branch definitions are in \texttt{README.md} and
 \texttt{BRANCHES.md}.
 
+
+\subsection{Reconstructing each D candidate}
+
+The fit uses the known D mass to reduce the uncertainty carried into the
+parent mass. It changes the measured daughter momenta only as much as their
+covariance allows. It does not impose a common vertex.
+
+For each D, the iterative equality-constrained least-squares step is
+anchored to the original measured six-vector and fixed measured
+covariance, minimizing
+
+\[
+\chi^2=(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}})^{\!T}
+C^{-1}(\symbf{p}_{\mathrm{fit}}-\symbf{p}_{\mathrm{meas}}),
+\qquad m(K^-\pi^+)=m_{D^0}^{\mathrm{nominal}}.
+\]
+
+The covariance is propagated as \(C_{\symbf p}=J C_{\symbf u}J^T\), with
+\(J=\partial\symbf p/\partial\symbf u\). Both raw and constrained tracks
+are retained. There is no vertex constraint. Nonlinear transformations
+can produce nonzero mass-residual means even with centered parameter
+noise; the measured bias reported in the main text is retained, not silently corrected.
+
 \clearpage
 
 \section{Input values and
 conventions}\label{input-values-and-conventions}
 
-This inventory records the inputs used, rather than updated world
-averages. Derived coefficients are rounded for display; exact values are
+This appendix lets a reader reproduce the calculation or identify which
+assumption to vary. It records the inputs actually used, rather than
+updated world averages. Derived coefficients are rounded for display; exact values are
 retained in \path{scripts/simulation/nominal.toml} and
 \path{results/nominal/model.json}. Particle masses and widths in the table
 are the actual generator inputs. Units are GeV for masses, momenta and
@@ -784,7 +951,9 @@ parameter \\
 \end{longtable}
 }
 
-The upstream source constants are \(f^2=282.42\) and
+The following constants fix the normalization of the inherited decay
+model. They are listed here so that changing a detector parameter is not
+confused with changing the physics amplitude. The upstream source constants are \(f^2=282.42\) and
 \(h^2=20.13\times10^{-3}\) in that implementation's normalization; the
 radiative transition coefficients are \(\mu_{12}=+1\) and
 \(\mu_{13}=-3.77\). These are inherited model conventions, not
@@ -793,7 +962,8 @@ channel integrals instead of rebuilding them from these constants. No
 branching fraction, cross section or luminosity is applied to event
 weights.
 
-The cached channel grids have a \(0.003\,\mathrm{MeV}\) step and match
+The channel integrals are stored on grids to avoid repeating costly
+integrations for every event. The cached channel grids have a \(0.003\,\mathrm{MeV}\) step and match
 to their two-body continuations at \(e=4\,\mathrm{MeV}\). Their point
 counts and continuation multipliers, in the charged-pion, neutral-pion
 and radiative channel order, are respectively \((3288,3212,48204)\) and
@@ -861,7 +1031,22 @@ RapidSim {[}4{]} \\
 \end{longtable}
 }
 
-The complete parameter-resolution model, including all scale factors, is
+
+The assumed production spectrum is
+\[
+f(p_{\mathrm T})\propto
+\frac{p_{\mathrm T}}{[1+(p_{\mathrm T}/(5\,\mathrm{GeV}))^2]^3},
+\qquad 0<p_{\mathrm T}<40\,\mathrm{GeV}.
+\]
+Rapidity is uniform on \([1.5,5.5]\) and azimuth is uniform on
+\([0,2\pi)\). The omitted tail of the unbounded transverse-momentum
+formula is 0.024\%. The normalized joint density is stored to allow
+production reweighting.
+
+The response model assigns an uncertainty to the curvature and two
+directions of each track. A momentum-independent term describes the
+resolution floor, while a momentum-dependent term changes the response
+across the generated spectrum. The complete model is
 
 \[
 \sigma_{q/p}=\frac{s r_p}{p}\sqrt{a_p^2+(b_p p)^2},\qquad
@@ -886,6 +1071,8 @@ stored for reweighting.
 \subsection{Selections, control sample and numerical
 settings}\label{selections-control-sample-and-numerical-settings}
 
+These cuts define the selected sample in the resolution and selection
+studies. They are not applied to the full-signal feeddown plots.
 All nominal cuts use reconstructed quantities. The \(D\) transverse
 momenta and \(D\pi\) masses use mass-constrained \(D\) four-vectors; the
 D-mass window uses the unconstrained candidates.
@@ -919,7 +1106,7 @@ selection {[}1,2{]} \\
 Each unconstrained D mass & \(|m(K\pi)-m_{D^0}|<0.065\,\mathrm{GeV}\) &
 Published window {[}1,2{]} \\
 At least one D-pion pair & \(m(D\pi)<m_{D^{*+}}+0.155\,\mathrm{GeV}\) &
-Published upper window {[}2{]} \\
+Implemented D-pion window; retained from the reference configuration \\
 Fits & Both must converge & Numerical selection flag \\
 \end{longtable}
 }
@@ -928,7 +1115,9 @@ No extra fit-\(\chi^2\) cut is imposed. There is no separate D
 total-momentum cut. Omitted vertex, trigger, PID and other efficiencies
 are not assigned hidden factors.
 
-\textbf{D* control.} The control sample has \(100{,}000\) events, seed
+\textbf{D* control.} Fixing the generated D* mass removes its natural
+width, so the resulting spread measures only the simulated response.
+The control sample has \(100{,}000\) events, seed
 \(20261125\), the same production and calibrated detector settings, and
 a fixed parent mass \(m_{D^{*+}}\) from the input table; no natural
 width is generated. Its selection is \(2<\eta<5\) for all three tracks,
@@ -939,7 +1128,9 @@ nominal Tcc track-momentum or D-mass-window cuts. Fit status is stored;
 the control-selection expression itself has no explicit status cut.
 These details define the scope of the reported control resolution.
 
-\textbf{Mass fit and floating-point safeguards.} Each fit uses at most
+\textbf{Mass fit and floating-point safeguards.} These tolerances prevent
+roundoff or an unconverged fit from being mistaken for a physical effect.
+Each fit uses at most
 30 iterations, a mass-constraint tolerance of \(10^{-8}\,\mathrm{GeV}\)
 and a six-vector step-norm tolerance of \(10^{-7}\,\mathrm{GeV}\). The
 covariance floor is \(64\epsilon_{64}\operatorname{tr}C\), where
@@ -955,7 +1146,9 @@ pseudorapidity. A matrix-element value below \(-10^{-8}\) in the
 upstream numerical convention fails an assertion; only nonnegative
 values enter the weights.
 
-\textbf{Variation and statistical settings.} Detector variations have
+\textbf{Variation and statistical settings.} Reusing the same generated
+events makes differences between detector models less sensitive to Monte
+Carlo noise. Detector variations have
 \(50{,}000\) events each and reuse seed \(20261124\): one of
 \(r_p,r_x,r_y\) is multiplied by \(0.8\) or \(1.2\), or \(s\) by \(0.9\)
 or \(1.1\). Production variations use \(p_0=4\) and \(6\,\mathrm{GeV}\)
@@ -980,7 +1173,9 @@ requires fitted \(M<m_{D^{*+}}+m_{D^0}\).
 \subsection{Reference datasets, validation inputs and
 software}\label{reference-datasets-validation-inputs-and-software}
 
-The RapidSim graph is a comparison dataset, not an interpolated nominal
+This subsection separates external comparison inputs from the numerical
+settings used to check the code. The RapidSim graph is a comparison
+dataset, not an interpolated nominal
 resolution function. Its pairs \((p\,[\mathrm{GeV}],\sigma_p/p\,[\%])\),
 rounded to the precision of the graph, are \((5,0.50)\), \((10,0.48)\),
 \((20,0.52)\), \((30,0.58)\), \((40,0.60)\), \((50,0.66)\),
@@ -1023,11 +1218,99 @@ uproot 5.7.8, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Its
 Python requirements are retained in the retirement archive. The migrated
 application uses Julia for generation, reconstruction, analysis and report
 assembly, with XeLaTeX for PDF compilation; Python is optional for ROOT
-export only. The repository's \texttt{Project.toml} and
+export and the direct CERNBox analyses added on 1 December 2026. The repository's \texttt{Project.toml} and
 \texttt{Manifest.toml} specify the Julia environment.
 Float64 is used for the event stream. Each stored four-vector is ordered
 \((p_x,p_y,p_z,E)\). Full source checksums are recorded in
 \path{scripts/simulation/reference/provenance.json}.
+
+
+\clearpage
+\section{Numerical validation record}\label{validation-record}
+
+The main text explains what each check establishes. This appendix retains
+the numerical evidence from the original nominal sample so the shortened
+narrative does not lose its audit trail.
+\begin{itemize}
+\tightlist
+\item
+  Generated events: 1,000,000; effective weighted events: 795,526; mean
+  weight: 0.99914 (expected 1; about 0.00051 MC standard error).
+\item
+  Independent Dalitz integrals agree with cached \(\rho_{\mathrm{thr}}\)
+  at four masses to a few parts per million. Fixed-mass \(D^0\pi^+\)
+  projection: \(\chi^2\) 25.89 over 30 bins for 100,000 events.
+  Million-event mass projection: \(\chi^2\) 57.69 over 63 populated
+  bins.
+\item
+  Zero fit failures. Maximum D mass residual: \(1.22\times10^{-9}\) GeV.
+  Mean fit \(\chi^2\): 1.0003 and 1.0006, consistent with one
+  constraint.
+\item
+  Maximum four-momentum conservation residual: \(2.27\times10^{-11}\)
+  GeV. Independent ROOT reconstruction confirms the masses and
+  constraints. Every stored covariance block passed Cholesky
+  decomposition.
+\item
+  Three of five million track covariances needed a roundoff-level
+  diagonal floor near the singular transverse-track slope chart; none
+  belonged to a selected event. The adjustment is stored. This replaced
+  an initial failed covariance stress test; the full sample was
+  regenerated.
+\item
+  Measured-covariance parameter pulls have means within 0.0008 and
+  widths within 0.0003 of unity. Analytic Jacobian checks, fit
+  stationarity and high-boost/near-transverse tests are automated. Two
+  independent 200-event reruns produced byte-identical event streams.
+\item
+  The ROOT file was reopened independently: TTree DecayTree, 1,000,000
+  entries, 219 branches. Selection flags were recomputed from their
+  constituents. Units and every branch are documented separately.
+\end{itemize}
+
+
+\subsection{Definitions used for comparisons and uncertainties}
+
+The published double-Gaussian response [2] uses
+\(\sigma_1=1.05\times263\,\mathrm{keV}\),
+\(\sigma_2=2.413\sigma_1\), and narrow-component fraction 0.778.
+The near-pole comparison uses
+\(|e+0.3592\,\mathrm{MeV}|<0.05\,\mathrm{MeV}\).
+Modes are estimated with 25 keV bins and 50 keV Gaussian smoothing.
+The mode and spectrum-RMS errors use 100 Poisson-bootstrap replicas;
+paired detector variations use the same replicas for both responses.
+Efficiency errors retain the correlation between selected and total
+weighted counts. The original histogram errors use sums of squared
+weights. For the new two-combination mass-difference plots, the saved
+\texttt{event\_sumw2} also includes the within-event cross term when
+both combinations occupy the same bin.
+
+\subsection{Extended-sample generation and momentum definition}
+
+The extended grid uses 2 keV spacing through \(e=4\,\mathrm{MeV}\),
+then 50 keV spacing up to the exact endpoint
+\(e=124.9142\,\mathrm{MeV}\). Ten batches of 100,000 events use seeds
+20261124--20261133. Generation, reconstruction, preparation and merging
+on four threads took 72 seconds, excluding Julia startup and ROOT export.
+
+For the earlier reconstructed \(D\)--\((D\pi)\) study, let \(m_a\) be
+the chosen fitted D-pion mass and \(m_b\) the other fitted D mass. Then
+\[
+k=\frac{\sqrt{[M_{\rm reco}^2-(m_a+m_b)^2]
+[M_{\rm reco}^2-(m_a-m_b)^2]}}{2M_{\rm reco}}.
+\]
+For full-signal D-D feeddown, the same two-body expression uses the D-D
+invariant mass in place of \(M_{\rm reco}\), and the two D masses in place
+of \(m_a,m_b\). The reference frames and pair definitions are therefore
+different even though the algebraic form is the same.
+
+The 1 December analyses are implemented in
+\path{scripts/simulation/dd_feeddown.py} and
+\path{scripts/simulation/dpi_mass_difference.py}. They read both ROOT
+samples directly and require NumPy, uproot and Matplotlib. The report's
+reference folder includes \texttt{dd\_feeddown.json} and
+\texttt{dpi\_mass\_difference.json}, recording sample configuration,
+normalization, histogram sums and numerical checks.
 
 \input{run_summary.tex}
 \end{document}

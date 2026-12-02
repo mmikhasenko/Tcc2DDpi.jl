@@ -1,0 +1,8 @@
+--- a/src/chebyshev.jl
++++ b/src/chebyshev.jl
+@@ -65 +65 @@
+-    d.polynomial(x) / d.integral
++    abs(x) > 1 ? zero(float(x)) : d.polynomial(x) / d.integral
+@@ -71 +71 @@
+-    integrate(d.polynomial, -1.0, x) / d.integral
++    x <= -1 ? zero(float(x)) : x >= 1 ? one(float(x)) : integrate(d.polynomial, -1.0, x) / d.integral

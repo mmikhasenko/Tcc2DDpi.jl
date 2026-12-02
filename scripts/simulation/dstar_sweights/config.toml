@@ -1,0 +1,14 @@
+# Physics choices shared by analysis, transport and validation.
+fit_range_MeV = [140.0, 150.0]
+fit_bin_width_MeV = 0.1
+D0_mass_GeV = 1.86483
+Dstar_mass_GeV = 2.0102558
+samples = ["nominal", "nominal_m4"]
+selection_seeds = [62026, 62027]
+calibration_sample = "nominal_m4"
+calibration_offset_MeV = 1.0
+calibration_upper_mass_GeV = 4.0
+stability_offset_MeV = 0.5
+window_sigma = 2.0
+toy_seed = 6182026
+toy_events = 200000
