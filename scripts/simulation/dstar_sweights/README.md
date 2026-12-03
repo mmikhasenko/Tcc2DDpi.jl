@@ -56,7 +56,7 @@ All generated outputs are in `results/simulation/dstar_sweights/`:
 - `validation.json`, `artifact_validation.json` and logs: software and export checks, including original-source SHA-256 verification.
 - `source_and_results.tar.gz`: source, pinned environment, image, digitization, report, plots, numerical results and logs. Large ROOT companions are separate; original samples and transport arrays are excluded.
 
-The previous two-candidate histogram strategy and its products are removed. A rerun overwrites the same stable result filenames with this single-candidate convention.
+Production spectra use one selected candidate per event. The low-mass projection and candidate-choice mean are explicitly separate diagnostics that average over possible selections. A rerun overwrites the same stable result filenames.
 
 ## Normalization and validation
 
@@ -89,3 +89,5 @@ The former Matplotlib renderer and duplicate NPZ histograms have been removed. T
 `low_mass_projection.json` contains the pairing-averaged mass difference for the remaining 4 GeV sample events at or below threshold +1 MeV. The calibration figure compares it with the unchanged high-mass model; only the areas are normalized for that diagnostic, and the low-mass data are not fitted.
 
 `candidate_choice.json` contains the exact conditional mean and variance of the 4 GeV sample spectrum over candidate choices. For two eligible pairings the variance is `(simulation_weight * (sweight1 - sweight2))^2 / 4`; it is zero for zero or one eligible pairing. The fixed event sample and calibrated model are held fixed. This is separate from finite-simulation uncertainty, not an additional term to blindly add to existing errors. Independent seed repetitions validate this calculation, with seeds and repetition count in `config.toml`. `candidate_choice.pdf` shows this spread and the recorded production choice. The report omits the former full-range, normalized-shape, mean-weight and correlation sections; those numerical diagnostic outputs remain available.
+
+Report sections 5 and 6 show reconstructed parent mass only. Section 5 compares the two samples; section 6 shows the 4 GeV sample and its deviation from the candidate-choice mean. Generated-mass quantities remain available for numerical checks and the below-threshold yield summaries.
