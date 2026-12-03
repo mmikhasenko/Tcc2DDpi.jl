@@ -61,7 +61,7 @@ for (title,h,v,den,label) in [
 end
 savefigure(plot(panels...;layout=(1,2),size=(1200,440)),"calibration")
 choice=load("candidate_choice.json");panels=[];residuals=[]
-for state in ["reconstructed","true"]
+for state in ["reconstructed"]
     z=choice["spectra"][state];ed=Float64.(z["edges"]);norm=results["nominal_m4"]["sum_simulation_weights"].*diff(ed)
     y=z["mean"]./norm;err=sqrt.(z["seed_variance"])./norm
     p=plot(centers(ed),y;ribbon=err,fillalpha=.3,color=SIGNAL,label="Choice mean +/- 1 SD",
@@ -79,7 +79,7 @@ for state in ["reconstructed","true"]
     vline!(q,[0.];color=:gray,linestyle=:dot,label=false)
     push!(residuals,q)
 end
-savefigure(plot(panels...,residuals...;layout=(2,2),size=(1100,720)),"candidate_choice")
+savefigure(plot(panels...,residuals...;layout=(1,2),size=(1100,430)),"candidate_choice")
 KEYS=["original_event","in_range","window","sweight"]
 COLORS=[:black,:olive,:darkorange,:royalblue]
 LABELS=["Original events","One in-range candidate","Same candidate: D* window","Same candidate: sWeighted"]
@@ -96,7 +96,7 @@ function stairs!(p,edges,values;kwargs...)
 end
 for view in ["near","full"]
     panels=[]
-    for name in config["samples"], state in ["reconstructed","true"]
+    for name in config["samples"], state in (view=="near" ? ["reconstructed"] : ["reconstructed","true"])
         s=results[name]["spectra"][view*"_"*state];edges=Float64.(s["edges"])
         normalization=results[name]["sum_simulation_weights"].*diff(edges)
         p=plot(xlabel="Parent mass - DD* threshold [MeV]",ylabel="Entries / input event / MeV",
@@ -118,7 +118,7 @@ for view in ["near","full"]
         end
         push!(panels,p)
     end
-    savefigure(plot(panels...;layout=(2,2),size=(1150,760)),"spectra_"*view)
+    savefigure(plot(panels...;layout=(view=="near" ? (1,2) : (2,2)),size=(view=="near" ? (1100,430) : (1150,760))),"spectra_"*view)
 end
 panels=[]
 for name in config["samples"]

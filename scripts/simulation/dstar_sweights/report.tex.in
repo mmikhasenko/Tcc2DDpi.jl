@@ -50,7 +50,7 @@ The low-mass projection tests how well the high-mass calibration represents the 
 \newpage
 \section*{5. What changes in the Tcc spectrum?}
 Each retained event contributes its original simulation weight multiplied by its selected candidate's sWeight. The D* window comparison uses the same candidate and $|x-\mu|<2\sigma$, a half-width of @@WINDOW@@ MeV. Both are compared with the original event spectrum and the one-candidate sample before either treatment.
-\fig{spectra_near.pdf}{Reconstructed and generated parent masses with a common normalization per original simulation event. Every curve uses at most one entry per event. The vertical line marks nominal DD* threshold; no parent-threshold cut is applied. Negative weighted bins remain visible.}
+\fig{spectra_near.pdf}{Reconstructed parent masses for the two samples with a common normalization per original simulation event. Every curve uses at most one entry per event. The vertical line marks nominal DD* threshold; no parent-threshold cut is applied. Negative weighted bins remain visible.}
 
 \begin{center}\small\begin{tabular}{lrrrr}\toprule
 Sample & Original & D* window & sWeighted & Signed ratio\\\midrule
@@ -65,7 +65,7 @@ To check how the calibration choice affects the result, we repeated the calculat
 \newpage
 \section*{6. Uncertainty from the random pairing choice}
 The choice of pairing can change an event's sWeight and hence the Tcc spectrum. To isolate this effect for the 4 GeV sample, we hold the simulated events and calibrated model fixed and calculate the mean spectrum and its spread over independent random choices. Events with only one eligible pairing have no choice uncertainty; for two eligible pairings, the variance is one quarter of the squared difference between their complete event weights. Contributions are summed in each parent-mass bin.
-\fig{candidate_choice.pdf}{The shaded band shows one standard deviation from the pairing choice alone, around the average over choices. The black curve uses the recorded production seed. The lower panels subtract the mean to make the small fluctuations visible, in the same vertical units. This band is separate from finite-simulation errors and uncertainty in the calibrated model.}
+\fig{candidate_choice.pdf}{The shaded band shows one standard deviation from the pairing choice alone, around the average over choices. The black curve uses the recorded production seed. The right panel subtracts the mean to make the small fluctuations visible, in the same vertical units. This band is separate from finite-simulation errors and uncertainty in the calibrated model.}
 
 For events generated below DD* threshold, the average signed yield is @@CHOICEMEAN@@ and the standard deviation from the random choice is @@CHOICESIG@@ (@@CHOICEPCT@@ percent of that mean). Repeating the selection with @@CHOICEREPS@@ independent seeds gives a standard deviation of @@CHOICEEMP@@, providing a check of the propagation. The production spectrum continues to use one randomly selected pairing per event.
 
