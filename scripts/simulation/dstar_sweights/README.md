@@ -4,7 +4,7 @@ The procedure is deliberately simple: fit one Gaussian signal and one rising lin
 
 ## Candidate selection
 
-For each original event, examine both mass differences. Keep the only candidate inside the fit range. If both lie inside, choose one uniformly at random. If neither does, contribute zero. Make this choice **once, before** the D* window or sWeight. Both comparisons use the same choice; never try the second candidate if the first fails the window. There is no factor of two, half-weight, or candidate summation.
+For each original event, examine both mass differences. Keep the only candidate inside the fit range. If both lie inside, choose one uniformly at random. If neither does, contribute zero. Make this choice **once, before** the D* window or sWeight. Both comparisons use the same choice; never try the second candidate if the first fails the window. Production spectra have no factor of two, half-weight, or candidate summation. The separate low-mass projection averages the random choice, entering each of two eligible pairings with half the event weight (or the sole eligible pairing with full weight). Its MC variance groups both contributions from the same event.
 
 Julia MersenneTwister seeds are 62026 for `nominal` and 62027 for `nominal_m4`. One uniform is drawn per original row and reused for all threshold/calibration comparisons. The constrained-discriminator check uses the same uniforms with eligibility recomputed from that discriminator. Candidate indices are saved, so downstream analyses do not have to repeat random selection.
 
@@ -83,3 +83,9 @@ See `PACKAGE_FEEDBACK.md` and `UPSTREAM.md` for inspected package versions, immu
 - `report.tex.in` owns the report prose; `report.py` fills its numerical fields from the same JSON results. Generated report, figures, ROOT files and archives remain under the ignored results directory.
 
 The former Matplotlib renderer and duplicate NPZ histograms have been removed. The source bundle contains one renderer and one production analysis, plus explicit inputs and the pinned environment.
+
+## Low-mass comparison and random-choice uncertainty
+
+`low_mass_projection.json` contains the pairing-averaged mass difference for the remaining 4 GeV sample events at or below threshold +1 MeV. The calibration figure compares it with the unchanged high-mass model; only the areas are normalized for that diagnostic, and the low-mass data are not fitted.
+
+`candidate_choice.json` contains the exact conditional mean and variance of the 4 GeV sample spectrum over candidate choices. For two eligible pairings the variance is `(simulation_weight * (sweight1 - sweight2))^2 / 4`; it is zero for zero or one eligible pairing. The fixed event sample and calibrated model are held fixed. This is separate from finite-simulation uncertainty, not an additional term to blindly add to existing errors. Independent seed repetitions validate this calculation, with seeds and repetition count in `config.toml`. `candidate_choice.pdf` shows this spread and the recorded production choice. The report omits the former full-range, normalized-shape, mean-weight and correlation sections; those numerical diagnostic outputs remain available.

@@ -45,13 +45,41 @@ plot!(p2,x,u["background_weight"];color=BACKGROUND,label="Background sWeight")
 hline!(p2,[0.];color=:gray,linewidth=.6,label=false)
 savefigure(plot(p1,p2;layout=(1,2),size=(1100,430)),"models_and_weights")
 c=calibration["fits"][calibration["provenance"]["selected_key"]]
-p=fitplot(centers(calibration["edges"]),c["prediction"],c["signal_prediction"],c["other_prediction"];
-    size=(850,420),xlabel="Mass difference [MeV]",ylabel="Weighted entries / 0.1 MeV",xlim=RANGE,ylim=(0,Inf),
-    title="4 GeV sample: generated mass > DD* threshold + 1 MeV")
-scatter!(p,centers(calibration["edges"]),c["hist"];yerror=sqrt.(c["sumw2"]),color=:black,markersize=2,
-    markeralpha=.6,markerstrokewidth=0,linewidth=.5,label="Selected candidates")
-plot!(p;ylim=(0,1.12*maximum(c["hist"].+sqrt.(c["sumw2"]))))
-savefigure(p,"calibration")
+# Same calibrated shape in both panels; only its area is scaled for comparison.
+low=load("low_mass_projection.json");ce=Float64.(calibration["edges"]);cx=centers(ce);bw=diff(ce)
+fitnorm=sum(c["prediction"])
+panels=[]
+for (title,h,v,den,label) in [
+    ("High mass: above threshold + 1 MeV",c["hist"],c["sumw2"],sum(c["hist"]),"Selected candidates"),
+    ("Low mass: up to threshold + 1 MeV",low["sumw"],low["sumw2"],sum(low["sumw"]),"Pairing average (not fitted)")]
+    p=fitplot(cx,c["prediction"]./fitnorm./bw,c["signal_prediction"]./fitnorm./bw,c["other_prediction"]./fitnorm./bw;
+        xlabel="Mass difference [MeV]",ylabel="Density [1/MeV]",xlim=RANGE,ylim=(0,Inf),legend=:topleft,title)
+    scatter!(p,cx,h./den./bw;yerror=sqrt.(v)./den./bw,color=:black,markersize=2,
+        markeralpha=.6,markerstrokewidth=0,linewidth=.5,label)
+    plot!(p;ylim=(0,1.12*max(maximum((h.+sqrt.(v))./den./bw),maximum(c["prediction"]./fitnorm./bw))))
+    push!(panels,p)
+end
+savefigure(plot(panels...;layout=(1,2),size=(1200,440)),"calibration")
+choice=load("candidate_choice.json");panels=[];residuals=[]
+for state in ["reconstructed","true"]
+    z=choice["spectra"][state];ed=Float64.(z["edges"]);norm=results["nominal_m4"]["sum_simulation_weights"].*diff(ed)
+    y=z["mean"]./norm;err=sqrt.(z["seed_variance"])./norm
+    p=plot(centers(ed),y;ribbon=err,fillalpha=.3,color=SIGNAL,label="Choice mean +/- 1 SD",
+        title="4 GeV sample | "*(state=="true" ? "generated" : state),
+        xlabel="Parent mass - DD* threshold [MeV]",ylabel="Entries / input event / MeV")
+    plot!(p,centers(ed),z["nominal"]./norm;color=:black,linewidth=1,label="Recorded random choice")
+    vline!(p,[0.];color=:gray,linestyle=:dot,label=false)
+    lower=min(minimum(y.-err),minimum(z["nominal"]./norm));upper=max(maximum(y.+err),maximum(z["nominal"]./norm))
+    pad=.08*(upper-lower);plot!(p;ylim=(lower-pad,upper+pad))
+    push!(panels,p)
+    q=plot(centers(ed),zeros(length(y));ribbon=err,fillalpha=.3,color=SIGNAL,
+        label="Choice spread +/- 1 SD",xlabel="Parent mass - DD* threshold [MeV]",
+        ylabel="Difference from mean",title="Same spectrum, mean subtracted")
+    plot!(q,centers(ed),(z["nominal"].-z["mean"])./norm;color=:black,linewidth=1,label="Recorded choice - mean")
+    vline!(q,[0.];color=:gray,linestyle=:dot,label=false)
+    push!(residuals,q)
+end
+savefigure(plot(panels...,residuals...;layout=(2,2),size=(1100,720)),"candidate_choice")
 KEYS=["original_event","in_range","window","sweight"]
 COLORS=[:black,:olive,:darkorange,:royalblue]
 LABELS=["Original events","One in-range candidate","Same candidate: D* window","Same candidate: sWeighted"]

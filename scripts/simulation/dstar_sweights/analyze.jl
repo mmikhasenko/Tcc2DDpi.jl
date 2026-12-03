@@ -41,6 +41,19 @@ function eventhist(values,weights,edges)
     end
     h,sumw2
 end
+# Function boundary keeps the repeated million-event passes type-stable.
+function choice_trials(pairweights,expected,both,below,ib,nb,seeds)
+    n=length(expected);trials=zeros(nb,length(seeds));belowtrials=zeros(length(seeds))
+    for (k,seed) in enumerate(seeds)
+        u=rand(MersenneTwister(seed),n)
+        for i=1:n
+            z=both[i] ? pairweights[i,u[i]<.5 ? 1 : 2] : expected[i]
+            1<=ib[i]<=nb && (trials[ib[i],k]+=z)
+            below[i] && (belowtrials[k]+=z)
+        end
+    end
+    trials,belowtrials
+end
 # Stage A: one joint fit to the two digitized component curves, with fixed integral fractions.
 digit=readdlm(joinpath(OUT,"digitized.csv"),',',Float64;skipstart=1)
 x=digit[:,1]; edges=collect(A:CONFIG["fit_bin_width_MeV"]:B); blue=digit[:,2]; yellow=digit[:,3]; bg=digit[:,4]+digit[:,5]; hs=blue+yellow
@@ -130,6 +143,28 @@ validation["toy"]=Dict("events"=>length(toy),"seed"=>CONFIG["toy_seed"],"event_v
 save("validation.json",validation)
 grid=collect(A:.005:B)
 save("models.json",Dict("calibration"=>calibration_provenance,"x"=>grid,"models"=>Dict(k=>Dict("pdf"=>pdf.(Ref(m),grid),"signal"=>probs(m)[1].*pdf.(Ref(component(m,1)),grid),"background"=>probs(m)[2].*pdf.(Ref(component(m,2)),grid),"signal_weight"=>[weights[k](x)[1] for x in grid],"background_weight"=>[weights[k](x)[2] for x in grid],"posterior"=>[probs(m)[1]*pdf(component(m,1),x)/pdf(m,x) for x in grid]) for (k,m) in models)))
+# Average over the candidate choice for the low-mass diagnostic only.
+# Pairings from the same event are combined before squaring for MC errors.
+let d=data[CAL]
+    low=d[:,3].<=TH+OFFSET/1000
+    h=zeros(length(edges)-1);v=zero(h);eligible_events=0
+    for i in findall(low)
+        eligible=[j for j=1:2 if A<=d[i,5+j]<=B]
+        isempty(eligible) && continue
+        eligible_events+=1
+        contributions=Dict{Int,Float64}()
+        for j in eligible
+            b=min(searchsortedlast(edges,d[i,5+j]),length(h))
+            contributions[b]=get(contributions,b,0.)+d[i,2]/length(eligible)
+        end
+        for (b,z) in contributions;h[b]+=z;v[b]+=z^2;end
+    end
+    @test sum(h)≈sum(d[i,2] for i in findall(low) if any(A<=d[i,5+j]<=B for j=1:2))
+    save("low_mass_projection.json",Dict("sample"=>CAL,"upper_true_mass_GeV"=>TH+OFFSET/1000,
+        "edges"=>edges,"sumw"=>h,"sumw2"=>v,"eligible_events"=>eligible_events,
+        "interpretation"=>"Average over random eligible pairing: half each if two; full weight if one. Event-grouped MC variance."))
+end
+
 # Stage E: exactly one selected candidate; no re-selection after windowing or weighting.
 results=Dict();correlations=Dict()
 for name in SAMPLES
@@ -163,6 +198,40 @@ for name in SAMPLES
             sample["spectra"][view*"_"*state]=Dict("edges"=>edgesM,"histograms"=>spectra)
         end
     end
+    if name==CAL
+        # Conditional choice variance, with the input events and calibrated PDF fixed.
+        # For a two-candidate event the two complete weights are equiprobable.
+        pairweights=[valid[i,j] ? base[i]*sw(xs[i,j])[1] : 0. for i=1:n,j=1:2]
+        expected=[both[i] ? sum(pairweights[i,:])/2 : sum(pairweights[i,:]) for i=1:n]
+        choicevar=[both[i] ? (pairweights[i,1]-pairweights[i,2])^2/4 : 0. for i=1:n]
+        study=Dict{String,Any}("sample"=>name,"model_fixed"=>true,"spectra"=>Dict(),
+            "below_mean"=>sum(expected[below]),"below_seed_sigma"=>sqrt(sum(choicevar[below])),
+            "below_nominal"=>sum((base.*schemes["sweight"])[below]))
+        for state in ["reconstructed","true"]
+            col=state=="true" ? 3 : 4
+            ed=sample["spectra"]["near_"*state]["edges"]
+            mh,_=eventhist(1000 .* (d[:,col].-TH),expected,ed)
+            vh,_=eventhist(1000 .* (d[:,col].-TH),choicevar,ed)
+            study["spectra"][state]=Dict("edges"=>ed,"mean"=>mh,"seed_variance"=>vh,
+                "nominal"=>sample["spectra"]["near_"*state]["histograms"]["sweight"]["sumw"])
+        end
+        # Independent seed repetitions check the analytic propagation; no refits.
+        seeds=CONFIG["choice_check_seed_start"].+(0:CONFIG["choice_check_repetitions"]-1)
+        ed=study["spectra"]["reconstructed"]["edges"]
+        ib=searchsortedlast.(Ref(ed),1000 .* (d[:,4].-TH))
+        trials,belowtrials=choice_trials(pairweights,expected,both,below,ib,length(ed)-1,seeds)
+        empirical=vec(var(trials;dims=2));analytic=study["spectra"]["reconstructed"]["seed_variance"]
+        ratio=sum(empirical)/sum(analytic)
+        @test .75<ratio<1.25
+        @test abs(mean(belowtrials)-study["below_mean"])<5study["below_seed_sigma"]/sqrt(length(seeds))
+        @test .7<std(belowtrials)/study["below_seed_sigma"]<1.3
+        study["validation"]=Dict("repetitions"=>length(seeds),"seed_start"=>first(seeds),
+            "reconstructed_variance_ratio"=>ratio,"below_empirical_sigma"=>std(belowtrials),
+            "below_empirical_mean"=>mean(belowtrials))
+        study["spectra"]["reconstructed"]["empirical_variance"]=empirical
+        save("candidate_choice.json",study)
+    end
+
     # All numerical histogramming lives here; plot.jl only renders these outputs.
     correlations[name]=Dict()
     retained=findall(keep)

@@ -8,7 +8,7 @@
 \begin{document}
 {\LARGE D* sWeights with one candidate per event}\par
 {\large Fixed experimental fractions; simulation-calibrated resolution}\par
-2 December 2026
+3 December 2026
 
 \section*{1. One experimental fit, two components}
 We use the supplied mass-difference plot to construct a Gaussian D* signal and a linearly rising smooth background on $140\le x\le150$ MeV, where $x=m(K\pi\pi)-m(K\pi)$. The blue and yellow curves are combined as real-D* signal; green plus red define the smooth background. Their integrated yields fix the fractions, rather than their relative peak heights:
@@ -27,7 +27,7 @@ The experimental Gaussian has mean @@EMU@@ MeV and width @@ESIG@@ MeV. We replac
 \section*{3. Exactly one eligible candidate per event}
 For each stored event, first calculate both reconstructed D-pion mass differences and check which lie in the fit interval. Keep the sole eligible candidate if there is one. If both are eligible, choose either with equal probability. If neither is eligible, the event contributes zero to the selected or weighted spectra.
 
-The random choice is made once, \emph{before} the D* window or sWeight is evaluated. Both comparisons use that same candidate. A candidate rejected by the window is not replaced by the other pairing. There is no multiplicity factor, half-weight or sum over candidates. All selected histograms contain at most one entry per original event.
+The random choice is made once, \emph{before} the D* window or sWeight is evaluated. Both comparisons use that same candidate. A candidate rejected by the window is not replaced by the other pairing. The production spectra contain one selected pairing per event, without a multiplicity correction. For the diagnostic projection below, we instead average over this random choice: each pairing receives half the event weight when both are eligible, and the sole eligible pairing receives the full weight.
 
 Selection uses Julia's MersenneTwister with seed 62026 for the nominal sample and 62027 for the extended sample. Candidate indices are stored in the ROOT companions, making the choice explicit and reproducible. These files retain all original event IDs; zero-selection rows are marked with candidate index zero.
 \begin{center}\begin{tabular}{lrrr}\toprule
@@ -43,9 +43,9 @@ The calibration has one practical purpose: give the signal PDF used for sWeights
 This avoids deriving the width from the overlap region in the near-threshold sample. A Gaussian describes the peak; an empirical template of the selected farther-truth pairing accounts for the other-pairing contribution. The latter is a kinematic proxy, not a unique decay-history label. Only retained candidates enter either distribution.
 
 The resulting Gaussian mean @@MU@@ MeV and width @@SIG@@ MeV are inserted into the signal component for both samples. No precision resolution measurement or detailed tail description is intended. Fractions and background remain fixed. The discriminator uses existing unconstrained momenta; parent mass uses the existing D0-constrained reconstruction. No simulation stage or mass constraint is repeated.
-\fig[0.78\linewidth]{calibration.pdf}{The practical Gaussian calibration from the 4 GeV sample above DD* threshold +1 MeV. Its purpose is to match the approximate signal scale before constructing the sWeights.}
+\fig{calibration.pdf}{Left: the existing high-mass calibration. Right: the remaining events from the same 4 GeV sample, with generated mass at or below DD* threshold +1 MeV. Both eligible pairings enter with half weight; a sole eligible pairing enters with full weight. The high-mass model is copied without refitting. Each distribution is divided by its own integral only to compare shapes.}
 
-\textbf{Executed checks.} The continuous calculation satisfies $\int w_i f_j=\delta_{ij}$ and $\sum_iw_i=1$ over the fit range. Information conditioning and integration stability pass. The independent 200,000-event comparison with event-based SPlot weights has RMS difference @@RMS@@. Candidate eligibility, approximately equal random choices, ROOT alignment, signed sums and histogram variances were also checked.
+The low-mass projection tests how well the high-mass calibration represents the region containing the Tcc signal. Its points average over the random pairing choice, so a difference from the fixed curve reflects a different projected shape rather than an unlucky seed. Error bars group contributions from the same event before calculating the simulation uncertainty; this comparison does not change the signal model or the sWeights.
 
 \newpage
 \section*{5. What changes in the Tcc spectrum?}
@@ -60,23 +60,13 @@ These are sums of simulation weights for events \emph{generated below} DD* thres
 
 Randomly keeping one candidate suppresses the signal contribution when the other pairing is selected. This is part of the specified procedure, not something corrected by doubling the selected weight. The weighting still retains below-threshold events, while reshaping their reconstructed spectrum.
 
-\newpage
-\section*{6. Shape and mass-dependent signed weight}
-The first comparison below removes changes in total yield by dividing each spectrum by its full signed integral, when that integral is positive. Zooms are not renormalized independently. The second plot shows the average signed contribution per original event as a function of generated mass, including zero contribution when no candidate is eligible.
-\fig{shape_comparison.pdf}{Unit-integral reconstructed shapes. The single-candidate choice is fixed before the window and sWeight treatments, so these compare the same retained candidates.}
-\fig{mean_weight.pdf}{Mean signed weight conditional on generated parent mass. This is mass-dependent and is not an efficiency. Errors use the event-level delta method.}
-
-\textbf{Statistical convention.} With one selected candidate, each parent-mass bin variance is the sum of squared complete event contributions, $(w_{\rm sim}w_s)^2$. No same-event two-entry covariance term is needed. The ROOT export and saved histograms were cross-checked independently. The errors condition on the fitted weight model and the recorded random selection; calibration-model uncertainty is not included.
-
-\textbf{Small calibration checks.} Changing the calibration threshold from +1 to +0.5 MeV changes the nominal below-threshold signed yield by @@THCHECK@@ percent. Using the constrained discriminator with its matching calibration changes it by @@FITCHECK@@ percent. Fractions and background remain fixed in these checks. No alternative candidate-counting procedure is retained.
+To check how the calibration choice affects the result, we repeated the calculation with the calibration threshold lowered from +1 to +0.5 MeV and, separately, with the D0-mass-constrained reconstruction used for the mass difference and its matching calibration, keeping the experimental fractions and background fixed. These changes shifted the nominal sample's below-threshold signed yield by @@THCHECK@@ percent and @@FITCHECK@@ percent, respectively; they are two sensitivity checks, not a complete estimate of systematic uncertainty.
 
 \newpage
-\section*{7. Full range, correlation and deliverables}
-\fig[0.90\linewidth]{spectra_full.pdf}{The full ranges include reconstructed tails beyond the generated cutoff. Each full histogram integral agrees with the corresponding total event contribution. The signed logarithmic scale retains negative values.}
-\fig[0.95\linewidth]{nominal_dpi_parent_near.pdf}{Selected D-pion invariant mass versus parent threshold offset before and after sWeighting. Both plotted masses use the existing D0-constrained reconstruction; selection and weights use the nominal unconstrained mass difference. Only the retained candidate appears.}
+\section*{6. Uncertainty from the random pairing choice}
+The choice of pairing can change an event's sWeight and hence the Tcc spectrum. To isolate this effect for the 4 GeV sample, we hold the simulated events and calibrated model fixed and calculate the mean spectrum and its spread over independent random choices. Events with only one eligible pairing have no choice uncertainty; for two eligible pairings, the variance is one quarter of the squared difference between their complete event weights. Contributions are summed in each parent-mass bin.
+\fig{candidate_choice.pdf}{The shaded band shows one standard deviation from the pairing choice alone, around the average over choices. The black curve uses the recorded production seed. The lower panels subtract the mean to make the small fluctuations visible, in the same vertical units. This band is separate from finite-simulation errors and uncertainty in the calibrated model.}
 
-D-pion and parent masses share momenta and are correlated. The software closure checks therefore do not imply unbiased recovery of the Tcc lineshape. The result quantifies this particular experimental-style procedure. The supplied projection also cannot distinguish real D* plus fake D0 from genuine D0D*: both peak in this discriminator. The two components used here are explicitly real D* and smooth background.
-
-All figures are rendered in Julia with Plots.jl and the boxed theme. Fit plots show the full model and a signal filled to zero at opacity 0.3. The source bundle includes the pinned Julia environment, digitization, fitted models, reusable continuous-weight function, numerical checks, figures and this report. Two separate event-aligned ROOT companions contain the selected candidate, its mass difference and sWeight, and the original and combined event weights. Input SHA-256 checks confirm that both original simulation samples are unchanged. README.md documents execution; PACKAGE\_FEEDBACK.md records the tested package observations and local patch proposal. No upstream change was submitted.
+For events generated below DD* threshold, the average signed yield is @@CHOICEMEAN@@ and the standard deviation from the random choice is @@CHOICESIG@@ (@@CHOICEPCT@@ percent of that mean). Repeating the selection with @@CHOICEREPS@@ independent seeds gives a standard deviation of @@CHOICEEMP@@, providing a check of the propagation. The production spectrum continues to use one randomly selected pairing per event.
 
 \end{document}

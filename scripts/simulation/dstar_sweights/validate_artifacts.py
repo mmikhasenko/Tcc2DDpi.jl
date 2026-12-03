@@ -49,4 +49,44 @@ for sample in load('correlations.json').values():
    assert np.isfinite(view[stage]['sumw']).all() and np.min(view[stage]['sumw2'])>=0
 report['fixed_fractions_and_weight_closure']=True
 report['resolution_calibration_4GeV_sample_and_threshold_verified']=True
+# Independent reconstruction of the new projection and conditional choice variance.
+import math
+study=load('candidate_choice.json');low=load('low_mass_projection.json')
+d=np.fromfile(OUT/'nominal_m4.bin',dtype='<f8').reshape((-1,11),order='F')
+x=d[:,5:7];valid=(x>=lo)&(x<=hi);count=valid.sum(axis=1);base=d[:,1]
+lowmask=d[:,2]<=TH+cfg['calibration_offset_MeV']/1000
+ed=np.array(low['edges']);nb=len(ed)-1
+bins=np.minimum(np.searchsorted(ed,x,side='right')-1,nb-1)
+w=np.divide(base,count,out=np.zeros_like(base),where=count>0)
+h=np.zeros(nb);v=np.zeros(nb)
+for j in range(2):
+ mask=lowmask&valid[:,j]
+ h+=np.bincount(bins[mask,j],weights=w[mask],minlength=nb)
+ v+=np.bincount(bins[mask,j],weights=w[mask]**2,minlength=nb)
+same=lowmask&valid.all(axis=1)&(bins[:,0]==bins[:,1])
+v+=np.bincount(bins[same,0],weights=2*w[same]**2,minlength=nb)
+assert np.allclose(h,low['sumw'],rtol=1e-10,atol=1e-7)
+assert np.allclose(v,low['sumw2'],rtol=1e-10,atol=1e-7)
+f=cal['fits'][cal['provenance']['selected_key']]['fit'];mu,sigma=f['mu'],f['sigma']
+norm=.5*(math.erf((hi-mu)/sigma/math.sqrt(2))-math.erf((lo-mu)/sigma/math.sqrt(2)))
+signal=np.exp(-.5*((x-mu)/sigma)**2)/(sigma*math.sqrt(2*math.pi)*norm)
+bg=(1+e['background_slope']*(x-(lo+hi)/2)/((hi-lo)/2))/(hi-lo)
+inv=np.linalg.inv(np.array(load('validation.json')['updated']['information']))
+# Evaluate only eligible pairings; the finite-range PDFs are not extrapolated.
+pair=np.zeros_like(x);mix=e['signal_fraction']*signal+(1-e['signal_fraction'])*bg
+pair[valid]=((inv[0,0]*signal+inv[0,1]*bg)[valid]/mix[valid])
+pair*=base[:,None]
+mean=np.divide(pair.sum(axis=1),count,out=np.zeros_like(base),where=count>0)
+variance=np.where(count==2,(pair[:,0]-pair[:,1])**2/4,0)
+for state,col in [('reconstructed',3),('true',2)]:
+ z=study['spectra'][state];mass=1000*(d[:,col]-TH)
+ for key,weights in [('mean',mean),('seed_variance',variance)]:
+  actual=np.histogram(mass,bins=z['edges'],weights=weights)[0]
+  assert np.allclose(actual,z[key],rtol=1e-7,atol=1e-6)
+below=d[:,2]<TH
+assert np.isclose(mean[below].sum(),study['below_mean'],rtol=1e-12)
+assert np.isclose(np.sqrt(variance[below].sum()),study['below_seed_sigma'],rtol=1e-12)
+report['pairing_average_event_grouped_variance']=True
+report['analytic_candidate_choice_propagation']=True
+
 (OUT/'artifact_validation.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

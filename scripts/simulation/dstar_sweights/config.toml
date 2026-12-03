@@ -12,3 +12,7 @@ stability_offset_MeV = 0.5
 window_sigma = 2.0
 toy_seed = 6182026
 toy_events = 200000
+
+# Independent repetitions validate exact conditional random-choice propagation.
+choice_check_repetitions = 256
+choice_check_seed_start = 72000
