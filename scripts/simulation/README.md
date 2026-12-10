@@ -299,3 +299,10 @@ is written to `results/simulation/dstar_sweights/report.pdf`; interpretation and
 package-interface limitations are documented with the analysis. All sWeight figures
 use Julia `theme(:boxed)`, with full fit models and filled signal components.
 Its `config.toml` owns shared settings and `run.jl` rebuilds the study from inputs.
+
+## Fixed-mass X(3872) neutral channel
+
+The sibling [chic1_3872 application](../chic1_3872/README.md) generates
+X(3872) → D0 anti-D0 π0 at 3.872 GeV using coherent same-sign neutral D*
+bands and the same charged-track response and D0 mass fits. It produces
+DD feeddown mass and relative-momentum spectra without an X lineshape.

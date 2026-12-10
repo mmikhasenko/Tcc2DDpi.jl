@@ -1,0 +1,41 @@
+{
+  "events": 100000,
+  "config": {
+    "dstar_width": 5.52e-05,
+    "dstar_mass": 2.00685,
+    "parent_mass": 3.872,
+    "production": {
+      "pt_max": 40.0,
+      "y_max": 5.5,
+      "p0": 5.0,
+      "y_min": 1.5,
+      "n": 3.0
+    },
+    "resolution": {
+      "relative_p_low": 0.005,
+      "slope_floor_y": 5e-05,
+      "momentum_scale": 1.0,
+      "y_scale": 1.0,
+      "x_scale": 1.0,
+      "relative_p_slope": 4.330127e-05,
+      "slope_floor_x": 6.2e-05,
+      "scattering": 0.0021,
+      "scale": 0.91678
+    },
+    "seed": 20261207,
+    "plot_mass_max": 4.0
+  },
+  "effective_events": 77791.73627425895,
+  "weight_mean": 0.9991505348331191,
+  "fit_failures": 0,
+  "max_fit_constraint_GeV": 4.687150667592732e-10,
+  "max_conservation_GeV": 1.9554136088117957e-11,
+  "max_mass_shell_GeV": 4.687150667592732e-10,
+  "julia_version": "1.12.7",
+  "sample": "fixed_3872",
+  "description": "Preserved 100000-event reference; generated 7 December 2026",
+  "figure_sha256": {
+    "feeddown.png": "b1c902b64e119da84d4b7e168927cae7051c00cbae45125e23b56df5fcbbe790",
+    "dalitz.png": "6bfc57d200ed89c67bbeb5df4c4fd217f3e66e4cf9bb38f14f9f7b81e3463135"
+  }
+}

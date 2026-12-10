@@ -115,3 +115,22 @@ Outputs go to `results/simulation/`, figures to `plots/simulation/`, and
 recomputable caches to `results/cache/simulation/`. The model package's
 public interface is unchanged. The guide also covers independent theory
 checks, D-star controls, detector variations and the native event schema.
+
+
+## X(3872) → D⁰ D̄⁰ π⁰ feeddown
+
+The [X(3872) simulation guide](scripts/chic1_3872/README.md) provides a
+fixed-3.872-GeV sample with coherent neutral D* bands from `xDDPhaseSpace`,
+charged-track smearing and D⁰ mass-constrained reconstruction. It shows the
+DD mass and relative momentum after omitting the π⁰, with a ROOT export
+following the Tcc `DecayTree` conventions.
+
+```sh
+julia --project=. scripts/chic1_3872/generate.jl 100000 fixed_3872
+julia --project=. scripts/chic1_3872/analyze.jl fixed_3872
+```
+
+See the guide for [reference plots](scripts/chic1_3872/README.md), spin
+validation, sample formats and the origin of the momentum edge near
+50 MeV/c. Generated samples live in `results/chic1_3872/` and are not
+committed to Git.

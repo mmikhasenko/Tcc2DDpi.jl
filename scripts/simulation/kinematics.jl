@@ -37,33 +37,35 @@ function twobody(rng, parent, m1, m2)
     b=p3(parent)/parent[4]
     boostto(p4(p, m1), parent, M), boostto(p4(-p, m2), parent, M)
 end
-function bounds(s, M)
+function bounds(s, M; pion_mass=MPI)
+    MPI=pion_mass
     a=MPI^2+MD^2+(s+MPI^2-MD^2)*(M^2-s-MD^2)/(2s)
     h=sqrt(max(0.0, X2DDpi.λ(s, MPI^2, MD^2)*X2DDpi.λ(M^2, s, MD^2)))/(2s)
     a-h, a+h
 end
-function spdf(s, lo, hi)
-    c=mDˣ⁺^2;
-    w=mDˣ⁺*ΓDˣ⁺
+function spdf(s, lo, hi; resonance_mass=mDˣ⁺, resonance_width=ΓDˣ⁺)
+    c=resonance_mass^2;
+    w=resonance_mass*resonance_width
     norm=atan((hi-c)/w)-atan((lo-c)/w)
     0.2/(hi-lo)+0.8*w/((s-c)^2+w*w)/norm
 end
-function dalitz(rng, M, ch, rho)
+function dalitz(rng, M, ch, rho; pion_mass=MPI, resonance_mass=mDˣ⁺, resonance_width=ΓDˣ⁺)
+    MPI=pion_mass
     lo=(MPI+MD)^2;
     hi=(M-MD)^2;
-    c=mDˣ⁺^2;
-    w=mDˣ⁺*ΓDˣ⁺
+    c=resonance_mass^2;
+    w=resonance_mass*resonance_width
     s=rand(rng)<0.2 ? lo+rand(rng)*(hi-lo) :
       c+w*tan(atan((lo-c)/w)+rand(rng)*(atan((hi-c)/w)-atan((lo-c)/w)))
-    l, h=bounds(s, M);
+    l, h=bounds(s, M; pion_mass);
     t=l+rand(rng)*(h-l)
     if rand(rng)<0.5
         ;
         s, t=t, s;
     end
-    l1, h1=bounds(s, M);
-    l2, h2=bounds(t, M)
-    q=0.5*(spdf(s, lo, hi)/(h1-l1)+spdf(t, lo, hi)/(h2-l2))
+    l1, h1=bounds(s, M; pion_mass);
+    l2, h2=bounds(t, M; pion_mass)
+    q=0.5*(spdf(s, lo, hi; resonance_mass, resonance_width)/(h1-l1)+spdf(t, lo, hi; resonance_mass, resonance_width)/(h2-l2))
     me=real(X2DDpi.decay_matrix_element_squared(ch, M*M, s, t))
     @assert me>=-1e-8
     # rho = integral |M|² ds dt / (128 pi³ M²), same convention as xDDPhaseSpace.

@@ -15,3 +15,7 @@ quickcheck/*.csv
 /results/cache/simulation/
 /plots/simulation/*
 !/plots/simulation/reference/
+
+# Fixed-mass X(3872) simulation outputs
+/results/chic1_3872/
+/plots/chic1_3872/

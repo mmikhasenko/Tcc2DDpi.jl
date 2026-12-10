@@ -1,0 +1,21 @@
+seed = 20261207
+parent_mass = 3.872
+dstar_mass = 2.00685
+dstar_width = 0.0000552
+plot_mass_max = 4.0
+[production]
+p0 = 5.0
+n = 3.0
+pt_max = 40.0
+y_min = 1.5
+y_max = 5.5
+[resolution]
+scale = 0.91678
+momentum_scale = 1.0
+x_scale = 1.0
+y_scale = 1.0
+relative_p_low = 0.005
+relative_p_slope = 0.00004330127
+slope_floor_x = 0.000062
+slope_floor_y = 0.000050
+scattering = 0.0021
