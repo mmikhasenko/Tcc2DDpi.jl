@@ -21,10 +21,14 @@
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else
+\ifPDFTeX
+  % unicode-math's bold alphabet; pdfLaTeX has no \symbf
+  \providecommand{\symbf}[1]{\mathbf{#1}}
+\else
   % xetex/luatex font selection
   \setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
   \setmathfont[]{texgyretermes-math.otf}
+  \setmathfont{texgyretermes-math.otf}[version=bold]
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -54,6 +58,9 @@
 \IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
 \makesavenoteenv{longtable}
 \usepackage{graphicx}
+% In-place builds find the tracked reference figures; build_report.jl
+% copies the same files into figures/ beside the TeX source.
+\graphicspath{{figures/}{../../../plots/simulation/reference/}}
 \makeatletter
 \newsavebox\report@box
 \newcommand*\reportbounded[1]{% scales image to fit in text height/width
@@ -90,7 +97,6 @@
 \let\oldsubsection\subsection
 \renewcommand{\subsection}{\Needspace{5\baselineskip}\oldsubsection}
 \usepackage{seqsplit}
-\setmathfont{texgyretermes-math.otf}[version=bold]
 \AtBeginDocument{\hypersetup{pdftitle={Fast simulation of the Tcc+ lineshape at LHCb}}}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
@@ -188,7 +194,7 @@ and possible reweighting are specified in Appendix~\ref{technical-implementation
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.68\linewidth]{figures/dalitz.png}
+\includegraphics[width=.68\linewidth]{dalitz.png}
 \caption{The generated decay population in the two D-pion masses. The two pairings are treated symmetrically and their interference is included. This plot integrates over the nominal parent-mass spectrum; it is a decay distribution before detector effects.}
 \label{fig:dalitz}
 \end{figure}
@@ -260,7 +266,7 @@ not establish that the approximate detector model reproduces LHCb data.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.73\linewidth]{figures/theory_projection_validation.png}
+\includegraphics[width=.73\linewidth]{theory_projection_validation.png}
 \caption{Checking the decay generator at a fixed parent mass, \(e=-0.3592\,\mathrm{MeV}\). Weighted simulated events are compared with an independently integrated D-pion projection. Agreement tests the sampling of the decay amplitude before reconstruction or selection.}
 \label{fig:theory}
 \end{figure}
@@ -338,7 +344,7 @@ cannot make the width, tails and mean agree simultaneously.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.90\linewidth]{figures/published_resolution_comparison.png}
+\includegraphics[width=.90\linewidth]{published_resolution_comparison.png}
 \caption{The reconstructed parent-mass error compared with the published response. The restricted truth-mass sample tests the response close to the resonance, while the full sample includes its mass dependence. The remaining mismatch limits precision use of this detector model.}
 \label{fig:response}
 \end{figure}
@@ -384,7 +390,7 @@ production domain, not the total LHCb detection efficiency.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.88\linewidth]{figures/effect_separation.png}
+\includegraphics[width=.88\linewidth]{effect_separation.png}
 \caption{Separating the physical lineshape, selection and detector smearing. Comparing selected truth with all truth isolates the shape effect of cuts; comparing truth with reconstruction exposes the additional broadening. Curves are normalized separately, so the plot does not show the loss of yield.}
 \label{fig:effects}
 \end{figure}
@@ -461,7 +467,7 @@ of the production spectrum or its correlations.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.95\linewidth]{figures/alternative_selections.png}
+\includegraphics[width=.95\linewidth]{alternative_selections.png}
 \caption{How the reconstructed lineshape responds to kinematic cuts and production reweighting. The table gives the accompanying yield loss and resolution changes; shifts of a histogram peak should not be read as fitted resonance-mass shifts.}
 \label{fig:selections}
 \end{figure}
@@ -528,7 +534,7 @@ model dependent.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.95\linewidth]{figures/detector_systematics.png}
+\includegraphics[width=.95\linewidth]{detector_systematics.png}
 \caption{Sensitivity to the assumed track response. Common random draws make the differences between variations more precise. The curves show which response components matter; the chosen variation ranges are not calibrated detector uncertainties.}
 \label{fig:systematics}
 \end{figure}
@@ -569,7 +575,7 @@ amplitudes.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\linewidth]{figures/breakup_momentum_m4.png}
+\includegraphics[width=1\linewidth]{breakup_momentum_m4.png}
 \caption{Reconstructed \(D\)--\((D\pi)\) momentum for the 4 GeV sample, after requiring the reconstructed parent to lie above DD* threshold. The two components separate migration from below threshold and events generated above it. The on-shell reference \(k^*=495.6\,\mathrm{MeV}/c\) corresponds to the generated upper mass limit; off-shell pair masses and smearing prevent it from being a strict reconstructed endpoint.}
 \label{fig:breakup-momentum-m4}
 \end{figure}
@@ -604,7 +610,7 @@ reconstructed parent above threshold.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\linewidth]{figures/dd_feeddown.png}
+\includegraphics[width=1\linewidth]{dd_feeddown.png}
 \caption{Full-signal \(k(D^0D^0)\) for the nominal (top) and 4 GeV (bottom) samples. Left panels show the low-momentum region; right panels retain the full range on a logarithmic scale. The orange and purple reconstructed components use the same total-sample normalization and add to the reconstructed total. Their split is by generated parent mass at DD* threshold.}
 \label{fig:dd-feeddown}
 \end{figure}
@@ -640,7 +646,7 @@ renormalized to the displayed window.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\linewidth]{figures/dpi_mass_difference_split.png}
+\includegraphics[width=1\linewidth]{dpi_mass_difference_split.png}
 \caption{The full-signal D-pion mass difference, split by generated parent mass below and above DD* threshold. Left: nominal 4 MeV cutoff; right: 4 GeV cutoff. The blue curve is the sum of the reconstructed components; the dashed black curve is the full truth distribution. The vertical dotted line marks the input D*--D mass difference. No selection beyond the displayed mass window is imposed.}
 \label{fig:dpi-split}
 \end{figure}
@@ -1312,5 +1318,5 @@ reference folder includes \texttt{dd\_feeddown.json} and
 \texttt{dpi\_mass\_difference.json}, recording sample configuration,
 normalization, histogram sums and numerical checks.
 
-\input{run_summary.tex}
+\InputIfFileExists{run_summary.tex}{}{}
 \end{document}
