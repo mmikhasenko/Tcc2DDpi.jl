@@ -96,7 +96,7 @@ photon couplings default to `(1.0, -3.77)`. Stored grids load without resampling
 
 ### Validation
 
-Use Julia 1.12. The project pins xDDPhaseSpace directly from GitHub.
+Julia 1.12 is the minimum supported version. The project pins xDDPhaseSpace directly from GitHub.
 
 ```sh
 julia --project -e 'using Pkg; Pkg.instantiate()'

@@ -98,13 +98,21 @@ end
 include("test-mass-api.jl")
 include("test-WithThrE.jl")
 
-@testset "Mass interpolation of nominal pion channel" begin
-    ch = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰),
-        BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-    m_cutoff = e2m(2.0)
-    cached = interpolated(ch, m_cutoff; mstep=0.5e-3)
-    @test ρ_thr(cached, e2m(0.0)) > 0
-    @test ρ_thr(cached, m_cutoff) ≈ ρ_thr(ch, m_cutoff)
-    m = e2m(-0.3592 - 0.02im)
-    @test ρ_thr(cached, m) ≈ ρ_thr(ch, m)
+@testset "Nominal Tcc pole and continuation" begin
+    nominal = joinpath(@__DIR__, "..", "results", "nominal")
+    model = readjson(joinpath(nominal, "model.json"))
+    channels = Tuple(interpolated.(model["ichannels"]))
+    pole = pole_position(Amplitude(channels), -0.3592)
+
+    # The published values are rounded MeV offsets with a signed full width.
+    published = readjson(joinpath(nominal, "pole_default.json"))["pole_position"]["pole_sv"]
+    central(key) = parse(Float64, first(split(published[key])))
+    @test pole.m_pole ≈ central("m_pole") atol = 5e-4
+    @test 2 * pole.half_Γ_pole ≈ central("Γ_pole") atol = 5e-4
+
+    # π⁺D⁰D⁰ at 100 keV to the right of the branch point. Reference from
+    # master (8b3a811), summing the two separate Cuhre contours at rtol=1e-8.
+    m = e2m(Eᵦˣ⁺ + 0.1)
+    reference = 1.0621004533e-4 - 1.9117558338e-5im
+    @test ρ_thr(first(channels), m) ≈ reference rtol = 2e-6
 end

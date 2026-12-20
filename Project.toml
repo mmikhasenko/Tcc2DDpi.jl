@@ -31,6 +31,7 @@ xDDPhaseSpace = "457bd369-aa38-418d-83c3-59398da2a644"
 xDDPhaseSpace = {url = "https://github.com/mmikhasenko/xDDPhaseSpace.jl.git", rev = "0f5334bf47ed1045d72ad962707dcc7a5de20fc4"}
 
 [compat]
+julia = "1.12"
 Cuba = "2.3.0"
 DataFrames = "1.6.1"
 FiniteDiff = "2.21.1"
