@@ -18,9 +18,10 @@ xDDPhaseSpace = "457bd369-aa38-418d-83c3-59398da2a644"
 
 [sources]
 X2DDpi = {path = ".."}
-xDDPhaseSpace = {path = "../../tcc-validation/phase-space"}
+xDDPhaseSpace = {url = "https://github.com/mmikhasenko/xDDPhaseSpace.jl.git", rev = "0f5334bf47ed1045d72ad962707dcc7a5de20fc4"}
 
 [compat]
 SymPy = "2"
 Symbolics = "6"
 julia = "1.12"
+xDDPhaseSpace = "0.5"

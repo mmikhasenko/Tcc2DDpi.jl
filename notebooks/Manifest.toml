@@ -2,7 +2,7 @@
 
 julia_version = "1.12.7"
 manifest_format = "2.0"
-project_hash = "7d1cc9759b0165b9cd813ec79a39cbc9644d5ac9"
+project_hash = "35fc6bf772061f870481de31ba9f9151ad86b898"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -2073,7 +2073,7 @@ version = "1.1.0"
 deps = ["CSV", "Cuba", "DataFrames", "DelimitedFiles", "FHist", "FiniteDiff", "Interpolations", "JSON", "LaTeXStrings", "Measurements", "NumericalDistributions", "Optim", "Parameters", "Plots", "ProgressLogging", "QuadGK", "RecipesBase", "StaticArrays", "Test", "ThreadsX", "ThreeBodyDecays", "xDDPhaseSpace"]
 path = ".."
 uuid = "b33831c3-3911-417e-8fbf-cdad2b1ed151"
-version = "0.1.0"
+version = "0.2.0"
 
 [[deps.XZ_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -2349,9 +2349,11 @@ version = "4.1.0+0"
 
 [[deps.xDDPhaseSpace]]
 deps = ["Cuba", "Interpolations", "Parameters", "QuadGK"]
-path = "../../xDDPhaseSpace.jl"
+git-tree-sha1 = "b6536d90e3cd8d6258196c1997af655e59354782"
+repo-rev = "0f5334bf47ed1045d72ad962707dcc7a5de20fc4"
+repo-url = "https://github.com/mmikhasenko/xDDPhaseSpace.jl.git"
 uuid = "457bd369-aa38-418d-83c3-59398da2a644"
-version = "0.4.0"
+version = "0.5.0"
 
 [[deps.xkbcommon_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Xorg_libxcb_jll", "Xorg_xkeyboard_config_jll"]

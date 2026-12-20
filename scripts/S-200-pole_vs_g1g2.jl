@@ -69,7 +69,7 @@ setofmodelg1g2 = readjson(joinpath("results","nominal","setofmodelg1g2.json"))
 
 
 function dict2model(d::Dict)
-    ichannels = interpolated.(d2nt.(d["ichannels"]))
+    ichannels = restoregrid.(d["ichannels"])
     return Amplitude(Tuple(ichannels))
 end
 

@@ -50,13 +50,8 @@ end
 # πDD
 const A₀_πDD = let ch = πDD((m1=mπ⁺,m2=mD⁰,m3=mD⁰), BW(m=mDˣ⁺,Γ=ΓDˣ⁺), BW(m=mDˣ⁺,Γ=ΓDˣ⁺))
 
-    set3 = ChannelWithIntegrationMethod(ch, HookSqrtDalitzMapping{3}())
-    set2 = ChannelWithIntegrationMethod(ch, HookSqrtDalitzMapping{2}())
-    # 
-    ich2 = interpolated(set2, m_cutoff; mstep = e_step / 1e3)
-    ich3 = interpolated(set3, m_cutoff; mstep = e_step / 1e3)
-    # 
-    Amplitude((ich2,ich3))
+    grid = interpolated(ch, m_cutoff; mstep = e_step / 1e3)
+    Amplitude((grid,))
 end
 
 plot(e->abs2(denominator_II(A₀_πDD, e, δm0_val)), -1, 1)
@@ -111,28 +106,7 @@ end
     ch2 = πDD((m1=mπ⁰,m2=mD⁺,m3=mD⁰), BW(m=mDˣ⁺,Γ=ΓDˣ⁺), BW(m=mDˣ⁰,Γ=ΓDˣ⁰))
     ch3 = γDD((m1=mγ, m2=mD⁺,m3=mD⁰), BW(m=mDˣ⁺,Γ=ΓDˣ⁺), BW(m=mDˣ⁰,Γ=ΓDˣ⁰))
     # 
-    iπDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    iπDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    iπDD2′ = interpolated(
-        ChannelWithIntegrationMethod(ch2, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    iπDD3′ = interpolated(
-        ChannelWithIntegrationMethod(ch2, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    iγDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch3, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    iγDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch3, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    Amplitude((iπDD2,iπDD3,iπDD2′,iπDD3′,iγDD2,iγDD3))
+    Amplitude(interpolated.((ch1, ch2, ch3), m_cutoff; mstep = e_step / 1e3))
 end
 
 plot(e->abs2(denominator_II(A₀_full, e, δm0_val)), -1, 1)

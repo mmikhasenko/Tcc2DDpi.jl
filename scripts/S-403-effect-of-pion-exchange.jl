@@ -53,13 +53,8 @@ The model with the π⁺D⁰D⁰ system with two Dˣ⁺ resonances.
 """
 const model2 = let
     ch1 = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-    iπDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    iπDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    Amplitude((iπDD2, iπDD3))
+    grid = interpolated(ch1, m_cutoff; mstep = e_step / 1e3)
+    Amplitude((grid,))
 end
 
 # πDD: Dˣ⁺
@@ -69,10 +64,8 @@ The model with the π⁺D⁰D⁰ system with a single, unsymmetrized Dˣ⁺ reso
 const model3 = let
     ch = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), ZeroBW(m=mDˣ⁺, Γ=ΓDˣ⁺))
     # 
-    set3 = ChannelWithIntegrationMethod(ch, HookSqrtDalitzMapping{3}())
-    ich3 = interpolated(set3, m_cutoff; mstep = e_step / 1e3)
-    # 
-    Amplitude((ich3,))
+    grid = interpolated(ch, m_cutoff; mstep = e_step / 1e3)
+    Amplitude((grid,))
 end
 
 function effrange(model; method)

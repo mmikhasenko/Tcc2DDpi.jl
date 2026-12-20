@@ -10,29 +10,13 @@ using JSON
 using Parameters
 using RecipesBase
 using LaTeXStrings
-using xDDPhaseSpace
+import xDDPhaseSpace
+using xDDPhaseSpace: AbstractxDD, πDD, BW, BW_norm, BW_Swave, ZeroBW, Jᴵ, Jᴵᴵ, WithThrE
+using xDDPhaseSpace: interpolated, dispersive, discontinuity, branch_points, masses
+using xDDPhaseSpace: λ, A, B, C, s23, mapdalitz, mapdalitzmethod
+import xDDPhaseSpace: γDD, e2m, pole_position, obj2nt
+import xDDPhaseSpace: decay_matrix_element_squared, integrand_mapped_thr, ρ_thr, ρ_tb
 
-# Import specific methods from xDDPhaseSpace module
-import xDDPhaseSpace: masses
-import xDDPhaseSpace: decay_matrix_element_squared
-import xDDPhaseSpace: integrand_mapped_thr, ρ_thr
-import xDDPhaseSpace: mapdalitz, mapdalitzmethod
-import xDDPhaseSpace: BW, BW_norm, BW_Swave, ZeroBW
-import xDDPhaseSpace: ρ_tb
-
-# serialization
-import xDDPhaseSpace: obj2nt
-
-# model
-import xDDPhaseSpace: covertapply
-import xDDPhaseSpace: πDD, γDD
-import xDDPhaseSpace: branch_points
-
-# kinematics
-import xDDPhaseSpace: e2m
-import xDDPhaseSpace: WithThrE
-
-# 
 export mγ
 export mπ⁰, mπ⁺
 export mD⁰, mD⁺
@@ -55,12 +39,10 @@ include("constants.jl")
 
 # Reexport xDDPhaseSpace functionality
 export AbstractxDD, ρ_thr, ρ_tb, masses, interpolated, dispersive
-export πDD, branch_points, constructchannel
+export πDD, branch_points, discontinuity, constructchannel, restoregrid
 export BW, BW_norm, BW_Swave, ZeroBW
 export λ
 export Jᴵ, Jᴵᴵ
-
-include("covariant_exptessions.jl")
 
 # model 1: main
 export γDD
@@ -70,26 +52,7 @@ include("mainmodel-gamma.jl")
 export DˣD
 include("singlechannel.jl")
 
-# model 3: leftright model
-# integration paths
-import xDDPhaseSpace: σ2of3_pm, σ3of1_pm, σ3of2_pm
-import xDDPhaseSpace: σ3of1, σ2of1
-# 
-import xDDPhaseSpace: AbstractDalitzMapping
-import xDDPhaseSpace: LinearDalitzMapping, HookSqrtDalitzMapping
-# 
-export ChannelWithIntegrationMethod
-include("leftrightmodel.jl")
-
-
-# advanced functions
-export interpolated
 include("serialization.jl")
-include("intepolate_merge.jl")
-
-export dispersive
-include("dispersion.jl")
-
 
 export Amplitude
 export pole_position

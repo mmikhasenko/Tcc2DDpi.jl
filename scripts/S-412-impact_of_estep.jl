@@ -73,13 +73,8 @@ dfv = map(steps) do _estep
     
     model = let
         ch1 = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-        iπDD2 = interpolated(
-            ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-            m_cutoff; mstep = _estep / 1e3)
-        iπDD3 = interpolated(
-            ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-            m_cutoff; mstep = _estep / 1e3)
-        Amplitude((iπDD2, iπDD3))
+        grid = interpolated(ch1, m_cutoff; mstep = _estep / 1e3)
+        Amplitude((grid,))
     end
 
     ϵ0 = abs(imag(Eᵦˣ⁺))
