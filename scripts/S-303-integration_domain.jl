@@ -19,6 +19,7 @@ Two plotting recipies are defined to ease the plotting.
 """
 
 using X2DDpi
+using xDDPhaseSpace: AbstractDalitzMapping, HookSqrtDalitzMapping, mapdalitz, covertapply, πDD_𝔐²_nonana3
 # 
 using Plots
 import Plots.PlotMeasures: mm
@@ -62,7 +63,7 @@ integrandpath(x, y, s, mapmethod=HookSqrtDalitzMapping{3}()) =
 
 function integrand(x, y, s, mapmethod=HookSqrtDalitzMapping{3}()) # 
     (σ3, σ2) = integrandpath(x, y, s, mapmethod)
-    𝔐² = X2DDpi.covertapply(X2DDpi.πDD_𝔐²_nonana3, ch, s, σ3, σ2)
+    𝔐² = covertapply(πDD_𝔐²_nonana3, ch, s, σ3, σ2)
     return 𝔐²
 end
 

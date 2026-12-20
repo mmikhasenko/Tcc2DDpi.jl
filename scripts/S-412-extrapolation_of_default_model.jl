@@ -54,28 +54,7 @@ const model0 = let
     ch2 = πDD((m1=mπ⁰, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁰, Γ=ΓDˣ⁰))
     ch3 = γDD((m1=mγ, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁰, Γ=ΓDˣ⁰))
     # 
-    @time iπDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    @time iπDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    @time iπDD2′ = interpolated(
-        ChannelWithIntegrationMethod(ch2, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    @time iπDD3′ = interpolated(
-        ChannelWithIntegrationMethod(ch2, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    @time iγDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch3, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    @time iγDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch3, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    # 
-    Amplitude((iπDD2, iπDD3, iπDD2′, iπDD3′, iγDD2, iγDD3))
+    Amplitude(interpolated.((ch1, ch2, ch3), m_cutoff; mstep = e_step / 1e3))
 end
 
 

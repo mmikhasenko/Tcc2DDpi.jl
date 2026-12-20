@@ -27,7 +27,11 @@ ThreadsX = "ac1d9e8a-700a-412c-b207-f0111f4b6c0d"
 ThreeBodyDecays = "e6563dab-9ca1-5843-bde3-2ccf38d63843"
 xDDPhaseSpace = "457bd369-aa38-418d-83c3-59398da2a644"
 
+[sources]
+xDDPhaseSpace = {url = "https://github.com/mmikhasenko/xDDPhaseSpace.jl.git", rev = "0f5334bf47ed1045d72ad962707dcc7a5de20fc4"}
+
 [compat]
+julia = "1.12"
 Cuba = "2.3.0"
 DataFrames = "1.6.1"
 FiniteDiff = "2.21.1"
@@ -45,3 +49,4 @@ RecipesBase = "1.3.4"
 StaticArrays = "1.6.2"
 ThreadsX = "0.1.11"
 ThreeBodyDecays = "0.16"
+xDDPhaseSpace = "0.5"

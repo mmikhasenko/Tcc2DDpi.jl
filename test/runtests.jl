@@ -1,7 +1,6 @@
 using X2DDpi
 using Test
 using QuadGK
-using Cuba
 using Parameters
 
 
@@ -26,34 +25,6 @@ using Parameters
         a, b = k3b.((Eᵦˣ⁺ + 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6)
         abs(1 - b / a) < 1e-4
     end
-end
-
-
-import X2DDpi.xDDPhaseSpace: HookSqrtDalitzMapping, LinearDalitzMapping
-import X2DDpi.xDDPhaseSpace: BW
-
-@testset "Dalitz Mappings" begin
-    e = -0.1 - 0.1im
-    ch = DˣD((m1 = mπ⁺, m2 = mD⁰, m3 = mD⁰), BW(m = mDˣ⁺, Γ = ΓDˣ⁺))
-    #
-    method1 = HookSqrtDalitzMapping{3}()
-    set1 = ChannelWithIntegrationMethod(ch, method1)
-    value1 = ρ_thr(set1, e2m(e))
-    # 
-    method2 = LinearDalitzMapping()
-    set2 = ChannelWithIntegrationMethod(ch, method2)
-    value2 = ρ_thr(set2, e2m(e))
-    # 
-    # rho_thr uses Cuba's default rtol=1e-4, so compare its public results
-    # at that accuracy, then independently check contour convergence below.
-    @test isapprox(value1, value2; rtol = 1e-4)
-    function integrate_contour(set)
-        integrand(x, f) = f[1:2] .= reim(X2DDpi.integrand_mapped_thr(set, e2m(e)^2, x))
-        result = cuhre(integrand, 2, 2; rtol = 1e-10, atol = 1e-16, maxevals = 10_000_000)
-        @test result.fail == 0
-        return complex(result.integral...) / (8π)^2
-    end
-    @test integrate_contour(set1) ≈ integrate_contour(set2)
 end
 
 
@@ -109,42 +80,16 @@ circleintegral(x -> x^2, 2.0, 0.1, 1000)
     @test real(r_fm) ≈ r₀_fm
 end
 
-@testset "Channel With Integration Method" begin
-
-    e_safe = Eᵦˣ⁺ - 0.1
-    e_pole = Eᵦˣ⁺ + 0.1
-
-    ch1 = πDD((m1 = mπ⁺, m2 = mD⁰, m3 = mD⁰), BW(m = mDˣ⁺, Γ = ΓDˣ⁺), BW(m = mDˣ⁺, Γ = ΓDˣ⁺))
-
-    set3 = ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}())
-    set2 = ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}())
-
-    @test set3 isa ChannelWithIntegrationMethod{T, HookSqrtDalitzMapping{3}} where T <: πDD
-    @test set2 isa ChannelWithIntegrationMethod{T, HookSqrtDalitzMapping{2}} where T <: πDD
-
-    full_safe = ρ_thr(ch1, e2m(e_safe))
-    ρ3_safe = ρ_thr(set3, e2m(e_safe))
-    ρ2_safe = ρ_thr(set2, e2m(e_safe))
-    sum23_safe = ρ2_safe + ρ3_safe
-    @test abs((full_safe - sum23_safe) / full_safe) < 1e-4
-
-    full_pole = ρ_thr(ch1, e2m(e_pole))
-    ρ3_pole = ρ_thr(set3, e2m(e_pole))
-    ρ2_pole = ρ_thr(set2, e2m(e_pole))
-    sum23_pole = ρ2_pole + ρ3_pole
-    @test abs((full_pole - sum23_pole) / full_pole) > 1e-4
-end
-
 @testset "Nominal cache supports both mass and energy grids" begin
     model = readjson(joinpath(@__DIR__, "..", "results", "nominal", "model.json"))
     for entry in model["ichannels"]
         cached = interpolated(d2nt(entry))
-        legacy = copy(entry)
-        legacy["cutoff"] = m2e(pop!(legacy, "m_cutoff"))
-        legacy["knots"] = m2e.(legacy["knots"])
-        recovered = interpolated(d2nt(legacy))
+        legacy = Dict("channel" => entry["channel"], "cutoff" => m2e(cached.cutoff),
+            "knots" => m2e.(entry["knots"]), "coefs" => entry["coefs"],
+            "cutoffratio" => entry["cutoffratio"])
+        recovered = restoregrid(legacy)
 
-        for m in (e2m(-0.3592), cached.m_cutoff + 0.001)
+        for m in (e2m(-0.3592), cached.cutoff + 0.001)
             @test ρ_thr(cached, m) ≈ ρ_thr(recovered, m)
         end
     end
@@ -153,13 +98,21 @@ end
 include("test-mass-api.jl")
 include("test-WithThrE.jl")
 
-@testset "Mass interpolation of nominal pion channel" begin
-    ch = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰),
-        BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-    m_cutoff = e2m(2.0)
-    cached = interpolated(ch, m_cutoff; mstep=0.5e-3)
-    @test ρ_thr(cached, e2m(0.0)) > 0
-    @test ρ_thr(cached, m_cutoff) ≈ ρ_thr(ch, m_cutoff)
-    m = e2m(-0.3592 - 0.02im)
-    @test ρ_thr(cached, m) ≈ ρ_thr(ch, m)
+@testset "Nominal Tcc pole and continuation" begin
+    nominal = joinpath(@__DIR__, "..", "results", "nominal")
+    model = readjson(joinpath(nominal, "model.json"))
+    channels = Tuple(interpolated.(model["ichannels"]))
+    pole = pole_position(Amplitude(channels), -0.3592)
+
+    # The published values are rounded MeV offsets with a signed full width.
+    published = readjson(joinpath(nominal, "pole_default.json"))["pole_position"]["pole_sv"]
+    central(key) = parse(Float64, first(split(published[key])))
+    @test pole.m_pole ≈ central("m_pole") atol = 5e-4
+    @test 2 * pole.half_Γ_pole ≈ central("Γ_pole") atol = 5e-4
+
+    # π⁺D⁰D⁰ at 100 keV to the right of the branch point. Reference from
+    # master (8b3a811), summing the two separate Cuhre contours at rtol=1e-8.
+    m = e2m(Eᵦˣ⁺ + 0.1)
+    reference = 1.0621004533e-4 - 1.9117558338e-5im
+    @test ρ_thr(first(channels), m) ≈ reference rtol = 2e-6
 end

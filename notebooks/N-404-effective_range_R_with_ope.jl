@@ -15,7 +15,6 @@ end
 begin
 	cd(joinpath(@__DIR__, ".."))
 	# 
-    import X2DDpi: HookSqrtDalitzMapping
 	using X2DDpi
 	using Parameters	
 	using Plots
@@ -68,25 +67,15 @@ md"""
 # ╔═╡ 654f8c7c-c14c-4934-b876-8fab5a2575f3
 const model = let
     ch1 = πDD((m1=mπ⁺,m2=mD⁰,m3=mD⁰), BW(m=mDˣ⁺,Γ=ΓDˣ⁺), BW(m=mDˣ⁺,Γ=ΓDˣ⁺))
-    iπDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = (0.2*e_step) / 1e3)
-    iπDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = (0.2*e_step) / 1e3)
-    Amplitude((iπDD2, iπDD3))
+    grid = interpolated(ch1, m_cutoff; mstep = (0.2*e_step) / 1e3)
+    Amplitude((grid,))
 end;
 
 # ╔═╡ 8f1cba70-78c6-4e36-96f8-490ea7cabac7
 const model_course = let
     ch1 = πDD((m1=mπ⁺,m2=mD⁰,m3=mD⁰), BW(m=mDˣ⁺,Γ=ΓDˣ⁺), BW(m=mDˣ⁺,Γ=ΓDˣ⁺))
-    iπDD2 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{2}()),
-        m_cutoff; mstep = e_step / 1e3)
-    iπDD3 = interpolated(
-        ChannelWithIntegrationMethod(ch1, HookSqrtDalitzMapping{3}()),
-        m_cutoff; mstep = e_step / 1e3)
-    Amplitude((iπDD2, iπDD3))
+    grid = interpolated(ch1, m_cutoff; mstep = e_step / 1e3)
+    Amplitude((grid,))
 end;
 
 # ╔═╡ 549a4df0-75e5-4ab3-bad4-7ce0f173323a

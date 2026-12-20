@@ -22,8 +22,8 @@ with a specific `decay_matrix_element_squared(d::AbstractxDD,s,σ3,σ2)` for eve
 
 Phase space and dispersion use **absolute masses in GeV**. These routines
 use the masses stored in each channel, so they also apply to channels with
-masses different from the nominal Tcc system. This matches the mass-parametric
-API in the sibling `../xDDPhaseSpace.jl` package.
+masses different from the nominal Tcc system. X2DDpi reexports the channel types, phase-space densities, interpolation,
+dispersion and discontinuity from [xDDPhaseSpace.jl](https://github.com/mmikhasenko/xDDPhaseSpace.jl) v0.5.0.
 
 | API | Units |
 | --- | --- |
@@ -76,21 +76,27 @@ The draft PR's intermediate `e_step` keyword is also replaced by `mstep` in GeV.
 Settings use `e_cutoff` and `e_step`, both in MeV. Convert them explicitly when
 constructing an interpolator. `mstep` matches xDDPhaseSpace's keyword and units.
 
-New serialized interpolators store `m_cutoff` and `knots` in GeV; `coefs` and
-`cutoffratio` retain their normalization. `interpolated(d2nt(entry))` also reads
-historical Tcc caches with `cutoff` and knots in MeV, converting coordinates on
-load. That legacy format always uses the historical D⁰D*⁺ reference threshold;
-it must not be used to encode an arbitrary mass reference. Field order is
-irrelevant, including nested masses and lineshapes. Historical photon channels
-without explicit couplings receive the analysis defaults `(1.0, -3.77)`.
+Use one grid per physical channel. Replace pairs of `ChannelWithIntegrationMethod`
+wrappers with `interpolated(channel, cutoff; mstep)`. For pion and photon
+channels, complex masses must satisfy `imag(m) ≤ 0`. The two isobar contributions
+are integrated together by `ρ_thr` using separate contours.
 
-X2DDpi retains its own interpolator and dispersion implementation and the
-historical-cache adapter. It uses xDDPhaseSpace's mass-parametric channel
-kernels; the two packages' interpolator types and cache formats are not aliases.
+The inverse amplitude and the density have different cuts. Below the real axis,
+`denominator_II` subtracts `2im * ρ_thr` for each channel from `denominator_I`.
+To cross an isolated complex branch cut of the density itself, use
+`ρ_thr(channel, m) + discontinuity(channel, m)`. For distinct thresholds,
+specify `:R12` or `:R13` as the third argument to `discontinuity`.
+
+New grids store `cutoff` and `knots` in GeV with `schema_version = 1`.
+Use `grid.cutoff` in place of `grid.m_cutoff`. The shared `interpolated(entry)`
+constructor also reads older mass grids marked with `m_cutoff`. Use
+`restoregrid(entry)` for Tcc archives, including DˣD grids and unversioned
+`cutoff` records in MeV relative to the D⁰D*⁺ threshold. Missing historical
+photon couplings default to `(1.0, -3.77)`. Stored grids load without resampling.
 
 ### Validation
 
-With the sibling xDDPhaseSpace checkout available at `../xDDPhaseSpace.jl`:
+Julia 1.12 is the minimum supported version. The project pins xDDPhaseSpace directly from GitHub.
 
 ```sh
 julia --project -e 'using Pkg; Pkg.instantiate()'

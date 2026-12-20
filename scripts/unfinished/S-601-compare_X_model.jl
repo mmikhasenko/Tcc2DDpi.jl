@@ -15,7 +15,7 @@ settings = transformdictrecursively!(readjson("settings.json"), ifstringgivemeas
 
 # retrieve the model
 modelDict = readjson(joinpath("results", "nominal", "X_model.json"))
-ichannels = interpolated.(d2nt.(modelDict["ichannels"]))
+ichannels = restoregrid.(modelDict["ichannels"])
 channels = getproperty.(ichannels, :channel)
 
 ampX0 = Amplitude(Tuple(ichannels), zero) # zero is 1/Γ

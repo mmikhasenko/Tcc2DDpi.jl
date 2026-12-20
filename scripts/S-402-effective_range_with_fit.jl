@@ -41,10 +41,8 @@ The model with the π⁺D⁰D⁰ system with a single, unsymmetrized Dˣ⁺ reso
 const model = let
     ch = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), ZeroBW(m=mDˣ⁺, Γ=ΓDˣ⁺))
     # 
-    set3 = ChannelWithIntegrationMethod(ch, HookSqrtDalitzMapping{3}())
-    ich3 = interpolated(set3, m_cutoff; mstep = (0.3e_step) / 1e3)
-    # 
-    Amplitude((ich3,))
+    grid = interpolated(ch, m_cutoff; mstep = (0.3e_step) / 1e3)
+    Amplitude((grid,))
 end
 
 

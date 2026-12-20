@@ -1,8 +1,6 @@
 # Refresh the documentation site
 
-Use Julia 1.12, Node.js with npm, Python 3, and the sibling
-`xDDPhaseSpace.jl` checkout at commit
-`3590e02cda1d2366b9d2e32fc9342fde4ef7d44c` (the package CI pin).
+Use Julia 1.12, Node.js with npm, and Python 3.
 The notebooks share `notebooks/Project.toml` and its lockfile. The
 Pluto exporter uses `website/export/`. The CI site builder uses the separate
 `website/` environment.
