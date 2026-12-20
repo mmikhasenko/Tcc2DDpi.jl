@@ -1,0 +1,99 @@
+# Expansion at the complex D⁰D*⁺ threshold
+
+Run `julia --project=. scripts/S-413-nominal-ere.jl` from the repository root. Add `--plot` to regenerate the figure.
+It reads the three stored grids in [model.json](../results/nominal/model.json)
+and the central subtraction point −0.3592 MeV in settings.json.
+[ere-kstar.json](../results/nominal/ere-kstar.json) contains the coefficients and checks.
+
+## One circle on two sheets
+
+Let $M=\sqrt{m_{D^{*+}}^2-i m_{D^{*+}}\Gamma_{D^{*+}}}$ and $m_D=m_{D^0}$.
+Use the local inverse of `k3b`,
+
+$$
+m(k)=\sqrt{M^2+k^2}+\sqrt{m_D^2+k^2},\qquad
+k^2=\frac{\lambda(m^2,M^2,m_D^2)}{4m^2}.
+$$
+
+Here $k=k_*$ and $E=m-m_D-m_{D^{*+}}$ in consistent units.
+At $k=0$, $E_b=(0.000000433-0.041700i)$ MeV.
+One turn in $m$ interchanges $k$ and $-k$. For the sign $k_c$ returned
+by `k3b(E)`, the two inverse amplitudes are
+
+$$
+D(k_c)=D_{\rm II},\qquad D(-k_c)=D_{\rm II}-2i\Delta\rho.
+$$
+
+$\Delta\rho$ sums only the discontinuities at this threshold. The charged-pion
+channel contributes both coincident pairs and each other channel contributes R12.
+Thus
+
+$$
+D(k)=A(k^2)-ikB(k^2),\qquad
+A=D_{\rm II}-i\Delta\rho,\qquad B=-\Delta\rho/k_c .
+$$
+
+Both functions are locally even. Put $q=k/(10\,\mathrm{MeV})$ and
+$q_l=0.8\exp[i\pi(l+1/2)/64]$ for $0\le l<64$.
+For each even function $F$, the coefficient of $q^{2j}$ is estimated by
+$\sum_l F(q_l)/q_l^{2j}$ divided by 64. Pairing opposite momenta halves
+the number of denominator evaluations and avoids subtracting two large
+denominators to recover the odd part.
+
+## Two normalizations
+
+With $N=B(0)=(0.01031950+0.00067171i)\,\mathrm{GeV}^{-1}$ the full
+series $D/N=\sum_j c_j q^j$ contains higher odd powers.
+With $D/B=K(k^2)-ik$, the function $K=A/B$ has only even powers.
+In the package sign convention $K=a^{-1}+r k^2/2+\cdots$.
+
+| Power of q | D/N (MeV) | K (MeV) |
+|---:|---:|---:|
+| 0 | −33.118702 + 2.101992i | −33.118702 + 2.101992i |
+| 1 | −10i | 0 |
+| 2 | −1.117625 + 0.114743i | −1.039466 + 0.293250i |
+| 3 | 0.055175 − 0.020098i | 0 |
+| 4 | −0.028236 + 0.009883i | −0.008916 + 0.037365i |
+| 5 | 0.007015 − 0.004269i | 0 |
+| 6 | −0.002939 + 0.002150i | 0.001259 + 0.005931i |
+| 7 | 0.001027 − 0.000939i | 0 |
+
+The complex reciprocal gives $a=(-5.93427-0.37664i)$ fm.
+The quadratic coefficient of $D/N$ gives $r=(-4.41075+0.45284i)$ fm.
+For $K$ it gives $r=(-4.10230+1.15732i)$ fm because the variation of
+$B$ multiplies the nonzero constant term. Subtracting just $-ik$ from
+$D/N$ leaves a cubic term, hence a branch cut in energy.
+
+## Triangle and numerical limits
+
+In the pion rest frame the two D energies at the interfering poles are
+$u=(M^2-m_\pi^2-m_D^2)/(2m_\pi)$ and its conjugate. Parallel momenta give
+the near Dalitz endpoint
+
+$$
+s_\triangle=2\operatorname{Re} M^2-m_\pi^2+
+2(|u|^2-|u^2-m_D^2|).
+$$
+
+This gives $E_\triangle=0.213299$ MeV and
+$k_c=20.4110+1.9764i$ MeV. The adjacent sheet has opposite momentum.
+The logarithm in the discontinuity bounds the radius for the full series
+by 20.5065 MeV. For $B=\sum b_j q^{2j}$, a logarithm predicts
+$b_j\sim C/(j z^j)$ with $z=(k_c/10\,\mathrm{MeV})^2$.
+The ratio estimate at $j=8$ gives $20.33+1.97i$ MeV.
+Approaching $E_\triangle$ from below, the final two decade increments
+of the charged-pion discontinuity are about $-1.77\times10^{-5}i$.
+
+All extraction circles (7–8.5 MeV) stay below the real energy axis.
+The tabulated dispersion density is piecewise linear, so its knots can
+introduce closer numerical singularities near $|k|=9$ MeV. The triangle
+scale alone does not establish convergence of the interpolated model up
+to that radius. Varying radius and node count (32–96) changes the reported
+coefficients by less than 0.000004 MeV. This measures contour stability
+at fixed grid, excluding interpolation uncertainty.
+
+![Relative truncation error for real momentum on both sheets](../plots/nominal-ere.png)
+
+The dashed line marks the modulus of a complex singularity. The real
+momentum scan does not pass through it. The nominal pole lies outside
+this circle, so the local series cannot justify extrapolating to the pole.
