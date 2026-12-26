@@ -27,7 +27,7 @@ $E_p=m_{\rm pole}-i\Gamma/2$ in `Epole_MeV`, relative to the **real**
 D⁰D*⁺ threshold. The pole lies beyond the triangle radius in $k$, so
 we search the full amplitude directly.
 
-[S-007](archive/S-007-polesearch.jl) interpolates a scan in $\delta m$ to propagate
+[S-007](S-007-polesearch.jl) interpolates a scan in $\delta m$ to propagate
 its uncertainty. The [published reference](../results/nominal/pole_default.json)
 uses the signed convention `Γ_pole` $=2\operatorname{Im} E_p$.
 The [regression test](../test/runtests.jl) compares both components with
@@ -107,7 +107,7 @@ r_{\rm even}=\frac{2\hbar c}{k_0^2}d_1.
 $$
 
 These are `a_fm`, `r_constant_fm` and `r_even_fm`. Quote the normalization
-when reporting a range. [S-002](archive/S-002-effectiverange.jl) uses matching at
+when reporting a range. [S-002](S-002-effectiverange.jl) uses matching at
 the real threshold and reports range limits from width constraints.
 
 ## Triangle and convergence checks
@@ -158,3 +158,37 @@ $$
 Rows follow the listed spacings and columns follow the listed powers.
 The relative shift is $|\hat c(0)/c_{\rm stored}-1|$.
 The expansion retains the stored nominal grid without applying this correction.
+
+## Related calculations
+
+The following studies answer different questions from the local expansion.
+Run each script from the repository root with `julia --project=.` followed by its path.
+
+- [S-002](S-002-effectiverange.jl) matches the real-threshold inverse amplitude
+  and converts width limits into range bounds. [S-003](S-003-plotinverseamplitude.jl)
+  plots the comparison with the nonrelativistic approximation.
+- [S-007](S-007-polesearch.jl) scans the subtraction point over the configured
+  grid and repeats the search for each statistical and systematic width limit.
+  [S-009](S-009-plotcomplexplane.jl) shows these trajectories and the branch
+  points in the same energy coordinates.
+- [S-400](S-400-effectiverangecauchy.jl) compares the full model with models
+  that successively omit the neutral resonance, retain only the charged-pion
+  channel, retain a single pion pairing, and simplify the spin factor.
+  It keeps the original finite-radius energy contour and varies the subtraction
+  point by its quoted uncertainty. [S-401](S-401-plotcompositeness.jl) uses
+  this table for compositeness. [S-405](S-405-validate-effrange-expansion.jl)
+  compares the approximations with the corresponding amplitudes.
+- [S-407](S-407-fit-intervals.jl) fits real-energy samples of the charged-pion
+  and full models. For each window it solves the complex least-squares problem
+
+$$
+\min_{\beta}\sum_j |D(E_j)-X_j\beta|^2,\qquad
+X_j=(1,-ik_j,k_j^2/2),\qquad
+\beta=(N/a,N,Nr)^T.
+$$
+
+Here $k_j$ is in GeV. In the [fit results](../results/nominal/ere-interval-fits.json),
+`minimum` divides the squared residual by $\sum_j |D(E_j)|^2$.
+The fitted parameters describe the selected interval. Both S-400 and S-407
+use the historical convention $\hbar c/\operatorname{Re}(a^{-1})$ for
+`a_fm`. Use the complex inverse length in GeV to recover the complex length.

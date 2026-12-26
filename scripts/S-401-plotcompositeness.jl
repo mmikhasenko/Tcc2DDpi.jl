@@ -6,7 +6,7 @@ using X2DDpi
 using Parameters
 using Measurements
 using Interpolations
-using Statistics
+using DataFrames
 
 using Plots
 using LaTeXStrings

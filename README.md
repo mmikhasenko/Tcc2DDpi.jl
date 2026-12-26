@@ -137,19 +137,23 @@ To refresh the published notebooks and documentation, see the [local site build 
 
 ## Analysis scripts
 
-See the [archive](scripts/archive/README.md) for historical matching, pole uncertainty scans,
-earlier expansion methods and the files used by the paper plots.
+Run individual calculations with `julia --project=. scripts/<filename>.jl`. The
+[archive](scripts/archive/README.md) records earlier expansion methods and unfinished studies.
+The paper calculations below can regenerate historical outputs with the current grids.
+Keep a copy of the published files when comparing versions.
 
 1. **Nominal model and paper analyses**
 
    - [`S-000-model.jl`](scripts/S-000-model.jl) build the default model, cache the tables
    - [`S-001-computeasymptotics.jl`](scripts/S-001-computeasymptotics.jl) save ρInf
-   - [`S-003-plotinverseamplitude.jl`](scripts/S-003-plotinverseamplitude.jl) inverse amplitude from [S-002](scripts/archive/S-002-effectiverange.jl)
+   - [S-002](scripts/S-002-effectiverange.jl) real-threshold matching and [range limits](results/nominal/effective_range.json)
+   - [`S-003-plotinverseamplitude.jl`](scripts/S-003-plotinverseamplitude.jl) inverse amplitude from [S-002](scripts/S-002-effectiverange.jl)
    - [`S-004-plotwidthdependance.jl`](scripts/S-004-plotwidthdependance.jl) profile for different values Γ
    - [`S-005-DpDz_spectrum.jl`](scripts/S-005-DpDz_spectrum.jl) projection to D+D0
    - [`S-006-Dpi_spectrum.jl`](scripts/S-006-Dpi_spectrum.jl) projection to Dpi
+   - [S-007](scripts/S-007-polesearch.jl) propagate the subtraction-point uncertainty in the [pole scan](results/nominal/pole_default.json) and evaluate [width variations](results/nominal/pole_interpolation_stat_syst.json)
    - [`S-008-polescang.jl`](scripts/S-008-polescang.jl) the width saturation curve
-   - [`S-009-plotcomplexplane.jl`](scripts/S-009-plotcomplexplane.jl) complex plane with the [S-007 pole scan](scripts/archive/S-007-polesearch.jl)
+   - [`S-009-plotcomplexplane.jl`](scripts/S-009-plotcomplexplane.jl) complex plane with the [S-007 pole scan](scripts/S-007-polesearch.jl)
    - [`S-010-interference_matrix.jl`](scripts/S-010-interference_matrix.jl) contribution of the decay-chain interference
    - [`S-011-pimDpDp.jl`](scripts/S-011-pimDpDp.jl) why π⁻D⁺D⁺ is negligible
    - [`S-012-loopdiagrams.jl`](scripts/S-012-loopdiagrams.jl) plot loop diagrams for the supplemental material
@@ -178,9 +182,12 @@ earlier expansion methods and the files used by the paper plots.
    - [`S-413-nominal-ere.jl`](scripts/S-413-nominal-ere.jl) nominal pole and complex-threshold expansion ([derivation](scripts/S-413-nominal-ere.md))
    - [`S-414-check-ere-grid.jl`](scripts/S-414-check-ere-grid.jl) interpolation check for the nominal expansion
 
-   - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/archive/S-400-effectiverangecauchy.jl)
+   - [S-400](scripts/S-400-effectiverangecauchy.jl) compare five models on the paper’s energy contour ([table](results/nominal/effective-range-table.json))
+   - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/S-400-effectiverangecauchy.jl)
    - [`S-403-effect-of-pion-exchange.jl`](scripts/S-403-effect-of-pion-exchange.jl) comparison of the (Dˣ⁺ + Dˣ⁺) model with the (one-Dˣ⁺) model.
+   - [S-405](scripts/S-405-validate-effrange-expansion.jl) compare the S-400 approximations with the full amplitudes using the S-002 normalization on the real axis
    - [`N-406-symbolic-r.jl`](notebooks/N-406-symbolic-r.jl) evaluate effective range symbolically for two-body coupled channels.
+   - [S-407](scripts/S-407-fit-intervals.jl) compare [real-axis fits](results/nominal/ere-interval-fits.json) across energy intervals for the pion and full models
    - [`S-408-second-threshold.jl`](scripts/S-408-second-threshold.jl) Effective range for the second threshold
 
 6. **Additional plots for talks**

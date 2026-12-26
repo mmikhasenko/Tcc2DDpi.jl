@@ -47,13 +47,9 @@ itr_m, itr_Γ =
 	interpolate((mgrid,), 2 .* getproperty.(ppsampled, :half_Γ_pole), Gridded(Linear()))
 pole_sv = NamedTuple{(:m_pole, :Γ_pole)}([itr_m(δm0), itr_Γ(δm0)])
 
-# used channels to get branch points
-channels = [
-    πDD((m1=mπ⁺,m2=mD⁰,m3=mD⁰), (m=mDˣ⁺,Γ=ΓDˣ⁺), (m=mDˣ⁺,Γ=ΓDˣ⁺)),
-    πDD((m1=mπ⁰,m2=mD⁺,m3=mD⁰), (m=mDˣ⁺,Γ=ΓDˣ⁺), (m=mDˣ⁰,Γ=ΓDˣ⁰)),
-    γDD((m1=mγ, m2=mD⁺,m3=mD⁰), (m=mDˣ⁺,Γ=ΓDˣ⁺), (m=mDˣ⁰,Γ=ΓDˣ⁰))]
+# Branch points are absolute masses in GeV. Plot offsets in MeV.
+channels = restoregrid.(readjson(joinpath("results", "nominal", "model.json"))["ichannels"])
 
-#
 let
     plot(grid=false)
 	plot!(
@@ -84,7 +80,7 @@ let
     #
 	vline!([δm0.val], lab="", lc=2, frame=:origin)
     # 
-	for bp in vcat(collect.(X2DDpi.branch_points.(channels))...)
+	for bp in unique(m2e.(vcat(collect.(branch_points.(channels))...)))
 		plot!([bp, complex(1.8,imag(bp))], lc=:red, lab="")
 		scatter!([bp], m=(:o,3,:red), lab="")
 	end
@@ -94,6 +90,8 @@ let
 end
 savefig(joinpath("plots","nominal","complex_plane.pdf"))
 
-# latex
-pgfplotsx()
-savefig(joinpath("plots","latex","complex_plane.tex"))
+if "--latex" in ARGS
+    mkpath(joinpath("plots", "latex"))
+    pgfplotsx()
+    savefig(joinpath("plots", "latex", "complex_plane.tex"))
+end
