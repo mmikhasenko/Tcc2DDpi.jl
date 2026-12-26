@@ -38,7 +38,16 @@ denominator_II(a::Amplitude{T}, e, δm) where {T <: Tuple{Vararg{interpolated}}}
     imag(e) ≥ 0 ?
     denominator_I(a, e, δm) :
     denominator_I(a, e, δm) - 2im * sum(ρ_thr(ik, e2m(e)) for ik in a.ik)
-#
+
+"""
+    pole_position(a::Amplitude, δm; init = [δm, 0.1 * δm])
+
+Find a sheet-II pole of a multichannel amplitude by minimizing
+`abs2(1000 * denominator_II(a, e, δm))` from the real and imaginary
+coordinates in `init`. The returned `invD` is the minimum objective.
+Both `δm` and `e = m_pole + im * half_Γ_pole` are offsets in MeV from
+the real D⁰D*⁺ threshold. The physical width is `-2 * half_Γ_pole`.
+"""
 function pole_position(a::Amplitude{T}, δm; init = [δm, 0.1 * δm]) where {T <: Tuple{Vararg{interpolated}}}
     abs2D(x) = abs2(1000 * denominator_II(a, complex(x...), δm))
     fitres = optimize(abs2D, init)

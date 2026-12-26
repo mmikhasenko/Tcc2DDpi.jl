@@ -10,13 +10,12 @@ function coarsen(c, stride)
     interpolated(c.channel, c.cutoff, c.cutoffratio, itr)
 end
 
-channels = Tuple(restoregrid.(readjson(joinpath(nominal, "model.json"))["ichannels"]))
-δm = parse(Float64, first(split(readjson(joinpath(root, "settings.json"))["fitresults"]["δm0"])))
-fine = map(c -> interpolated(c.channel, c.cutoff; mstep=1.5e-6), channels)
-stored = expansion(Amplitude(channels), δm, 0.008, 64).coefficients
+(; model, δm) = nominal_inputs()
+fine = map(c -> interpolated(c.channel, c.cutoff; mstep=1.5e-6), model.ik)
+stored = expansion(model, δm, contour.radius, contour.n).coefficients
 rows = map((8, 4, 2, 1)) do stride
     grids = map(c -> coarsen(c, stride), fine)
-    c = expansion(Amplitude(grids), δm, 0.008, 64).coefficients
+    c = expansion(Amplitude(grids), δm, contour.radius, contour.n).coefficients
     @assert c[2:2:end] ≈ stored[2:2:end]
     c[1:2:end]
 end

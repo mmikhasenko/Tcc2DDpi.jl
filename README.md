@@ -9,6 +9,32 @@ The code is used for several projects:
 
 The code implements an analytic continuation of the amplitude to the complex plane and calculation of the effective range parameters.
 
+## Nominal analytic continuation
+
+Read the central results from [ere-kstar.json](results/nominal/ere-kstar.json).
+Each complex value has `re` and `im` components.
+
+| Observable | JSON field | Definition |
+| --- | --- | --- |
+| Pole position | `Epole_MeV` | Sheet-II zero relative to the real D⁰D*⁺ threshold in MeV. The physical width is minus twice its imaginary part. |
+| Scattering length | `a_fm` | Complex length in fm with the $+1/a$ convention |
+| Effective range | `r_constant_fm` | Range in fm from the inverse amplitude with constant normalization |
+| Effective range of the even function | `r_even_fm` | Range in fm after dividing out the momentum-dependent coefficient of $-ik$ |
+
+Run from the repository root with Julia 1.12 or later.
+
+```sh
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. scripts/S-413-nominal-ere.jl
+```
+
+[S-413](scripts/S-413-nominal-ere.jl) uses the same [stored model](results/nominal/model.json)
+and [central subtraction point](settings.json) for all three observables.
+See the [pole search and threshold expansion](scripts/S-413-nominal-ere.md)
+for the conventions, convergence checks and [grid study](results/nominal/ere-grid.json).
+
+## Channel types
+
 The main types exported are:
 
 ```julia
@@ -115,12 +141,12 @@ To refresh the published notebooks and documentation, see the [local site build 
 
    - [`S-000-model.jl`](scripts/S-000-model.jl) build the default model, cache the tables
    - [`S-001-computeasymptotics.jl`](scripts/S-001-computeasymptotics.jl) save ρInf
-   - [`S-002-effectiverange.jl`](scripts/S-002-effectiverange.jl) value of the scattering parameters using the matching method
+   - [`S-002-effectiverange.jl`](scripts/S-002-effectiverange.jl) historical real-threshold matching and [range limits](results/nominal/effective_range.json)
    - [`S-003-plotinverseamplitude.jl`](scripts/S-003-plotinverseamplitude.jl) matching plot for the inverse amplitude
    - [`S-004-plotwidthdependance.jl`](scripts/S-004-plotwidthdependance.jl) profile for different values Γ
    - [`S-005-DpDz_spectrum.jl`](scripts/S-005-DpDz_spectrum.jl) projection to D+D0
    - [`S-006-Dpi_spectrum.jl`](scripts/S-006-Dpi_spectrum.jl) projection to Dpi
-   - [`S-007-polesearch.jl`](scripts/S-007-polesearch.jl) default pole position
+   - [`S-007-polesearch.jl`](scripts/S-007-polesearch.jl) subtraction-point scan and [published pole with uncertainty](results/nominal/pole_default.json)
    - [`S-008-polescang.jl`](scripts/S-008-polescang.jl) the width saturation curve
    - [`S-009-plotcomplexplane.jl`](scripts/S-009-plotcomplexplane.jl) plot the complex plane for the paper
    - [`S-010-interference_matrix.jl`](scripts/S-010-interference_matrix.jl) contribution of the decay-chain interference
@@ -146,7 +172,10 @@ To refresh the published notebooks and documentation, see the [local site build 
    - [`S-302-plotcomplexplane_3d_plotlyjs.jl`](scripts/S-302-plotcomplexplane_3d_plotlyjs.jl) Visualize the values
    - [`S-303-integration_domain.jl`](scripts/S-303-integration_domain.jl) Validate that no singularities happen in the integration domain.
 
-5. **Scattering parameters using the cauchy integrals**
+5. **Scattering parameters and Cauchy integrals**
+
+   - [`S-413-nominal-ere.jl`](scripts/S-413-nominal-ere.jl) nominal pole and complex-threshold expansion ([derivation](scripts/S-413-nominal-ere.md))
+   - [`S-414-check-ere-grid.jl`](scripts/S-414-check-ere-grid.jl) interpolation check for the nominal expansion
 
    - [`S-400-effectiverangecauchy.jl`](scripts/S-400-effectiverangecauchy.jl) compute the eff. range parameters for 5 models
    - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compute compositeness from r/a, plot X and Z.
@@ -156,11 +185,10 @@ To refresh the published notebooks and documentation, see the [local site build 
    - [`S-405-validate-effrange-expansion.jl`](scripts/S-405-validate-effrange-expansion.jl) plot EFE over the amplitude (reuse S-400 output)
    - [`N-406-symbolic-r.jl`](notebooks/N-406-symbolic-r.jl) evaluate effective range symbolically for two-body coupled channels.
    - [`S-407-fit-intervals.jl`](scripts/S-407-fit-intervals.jl) Fit model with OPE in different intervals
-   - [`S-408-second-trhreshold.jl`](scripts/S-408-second-trhreshold.jl) Effective range for the second threshold
-   - [`S-409-higher-term-expansion.jl`](scripts/S-409-higher-term-expansion.jl) Effective range for the second threshold
+   - [`S-408-second-threshold.jl`](scripts/S-408-second-threshold.jl) Effective range for the second threshold
+   - [`S-409-higher-term-expansion.jl`](scripts/S-409-higher-term-expansion.jl) Higher-order expansion coefficients
 
 6. **Additional plots for talks**
 
    - [`S-900-howwidthismade.jl`](scripts/S-900-howwidthismade.jl) contributions to the width
-   - [`S-901-xxx.jl`](scripts/S-901-xxx.jl) DDpi momentum spectrum. Femtoscopy
-   - [`N-902-triangle_singularity.jl`](notebooks/N-902-triangle_singularity.jl) Position of the traingle singularity in the complex energy plane
+   - [`N-902-triangle_singularity.jl`](notebooks/N-902-triangle_singularity.jl) Position of the triangle singularity in the complex energy plane
