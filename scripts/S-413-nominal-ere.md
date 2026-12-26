@@ -96,9 +96,10 @@ series with direct evaluations on both sheets. The dashed line in the
 
 ## Linear interpolation
 
-A slope jump at $E_j$ introduces a term proportional to
-$(E-E_j)\log(E_j-E)$ in the dispersion integral. Locate the nearest jump
-in momentum space. This term cancels in $B$.
+Linear interpolation formally adds terms proportional to
+$(E-E_j)\log(E_j-E)$ at grid knots $E_j$. They cancel in $B$. The grid
+check finds a negligible effect on the nominal inverse scattering length
+and effective range. Higher orders are more sensitive.
 
 Run `julia --project=. scripts/S-414-check-ere-grid.jl` to regenerate
 [ere-grid.json](../results/nominal/ere-grid.json). Subsample a common fine
