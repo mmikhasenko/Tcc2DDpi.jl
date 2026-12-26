@@ -1,206 +1,55 @@
-using Pkg
-cd(joinpath(@__DIR__, ".."))
-Pkg.activate(".")
-Pkg.instantiate()
-# 
+# Reproduce the five-model comparison for S-401 and S-405 with the paper's energy contour.
 using X2DDpi
-using Parameters
 using Measurements
-using Interpolations
-using Statistics
-using LaTeXStrings
-using DataFrames
-using Markdown
 
-using Plots
-theme(:wong2, size=(500, 350), minorticks=true, grid=false, frame=:box,
-    guidefontvalign=:top, guidefonthalign=:right,
-    foreground_color_legend=nothing,
-    legendfontsize=9, legend=:topright,
-    xlim=(:auto, :auto), ylim=(:auto, :auto))
+const root = joinpath(@__DIR__, "..")
+const nominal = joinpath(root, "results", "nominal")
+settings = readjson(joinpath(root, "settings.json"))
+δm0 = parse(Measurement{Float64}, settings["fitresults"]["δm0"])
 
-
-#        _|              _|                
-#    _|_|_|    _|_|_|  _|_|_|_|    _|_|_|  
-#  _|    _|  _|    _|    _|      _|    _|  
-#  _|    _|  _|    _|    _|      _|    _|  
-#    _|_|_|    _|_|_|      _|_|    _|_|_|  
-
-settings = transformdictrecursively!(readjson("settings.json"), ifstringgivemeasurement)
-#
-@unpack δm0 = settings["fitresults"]
-const δm0_val = δm0.val
-@unpack e_cutoff, e_step = settings["phspmatching"]
-m_cutoff = e2m(e_cutoff)
-
-
-#                            _|            
-#    _|_|_|    _|_|      _|_|_|    _|_|    
-#  _|        _|    _|  _|    _|  _|_|_|_|  
-#  _|        _|    _|  _|    _|  _|        
-#    _|_|_|    _|_|      _|_|_|    _|_|_|  
-
-
-# πDD + πDD + γDD: Dˣ⁺ + Dˣ⁺ + Dˣ⁰
-"""
-The default full model.
-In includes three three-body cuts, π⁺D⁰D⁰ + π⁰D⁰D⁺ + γD⁰D⁺ and all possible resonances:
- - two Dˣ⁺ in π⁺D⁰D⁰
- - Dˣ⁺ and Dˣ⁰ in π⁰D⁰D⁺
- - Dˣ⁺ and Dˣ⁰ in γD⁰D⁺
-"""
-const model0 = let
-    ch1 = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-    ch2 = πDD((m1=mπ⁰, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁰, Γ=ΓDˣ⁰))
-    ch3 = γDD((m1=mγ, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), BW(m=mDˣ⁰, Γ=ΓDˣ⁰))
-    # 
-    Amplitude(interpolated.((ch1, ch2, ch3), m_cutoff; mstep = e_step / 1e3))
+# Remove the neutral resonance, then channels, then pion exchange and simplify the spin factor.
+function comparison_models()
+    grids = Tuple(restoregrid.(readjson(joinpath(nominal, "model.json"))["ichannels"]))
+    step = settings["phspmatching"]["e_step"] / 1000
+    grid(c) = interpolated(c, first(grids).cutoff; mstep=step)
+    charged = BW(m=mDˣ⁺, Γ=ΓDˣ⁺)
+    neutral_off = ZeroBW(m=mDˣ⁰, Γ=ΓDˣ⁰)
+    π0 = πDD(grids[2].channel.ms, charged, neutral_off)
+    γ = γDD(grids[3].channel.ms, charged, neutral_off)
+    ms = first(grids).channel.ms
+    single = πDD(ms, charged, ZeroBW(m=mDˣ⁺, Γ=ΓDˣ⁺))
+    (model0=Amplitude(grids),
+     model1=Amplitude((first(grids), grid(π0), grid(γ))),
+     model2=Amplitude((first(grids),)),
+     model3=Amplitude((grid(single),)),
+     model4=Amplitude(grid(DˣD(ms, charged))))
 end
 
-
-# πDD + πDD + γDD: Dˣ⁺
-"""
-The model with the Dˣ⁺ resonance only.
-However, it includes three three-body cuts, π⁺D⁰D⁰ + π⁰D⁰D⁺ + γD⁰D⁺:
- - two Dˣ⁺ in π⁺D⁰D⁰
- - one Dˣ⁺ in π⁰D⁰D⁺
- - one Dˣ⁺ in γD⁰D⁺
-"""
-const model1 = let
-    ch2 = πDD((m1=mπ⁰, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), ZeroBW(m=mDˣ⁰, Γ=ΓDˣ⁰))
-    ch3 = γDD((m1=mγ, m2=mD⁺, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), ZeroBW(m=mDˣ⁰, Γ=ΓDˣ⁰))
-    # 
-    grids = interpolated.((ch2, ch3), m_cutoff; mstep = e_step / 1e3)
-    Amplitude((first(model0.ik), grids...))
+# Keep the original table convention a_fm = ℏc / Re(a⁻¹) for the comparison.
+function parameters(model, δm)
+    method = ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺)) / 20, 150))
+    p = effectiverangeexpansion(x -> denominator_II(model, Eᵦˣ⁺ + x, δm),
+        x -> k3b(Eᵦˣ⁺ + x), method)
+    (; p..., tophysicsunits(p)...)
 end
 
-# πDD: Dˣ⁺ + Dˣ⁺
-"""
-The model with the π⁺D⁰D⁰ system with two Dˣ⁺ resonances.
-"""
-const model2 = Amplitude((first(model0.ik),))
-
-# πDD: Dˣ⁺
-"""
-The model with the π⁺D⁰D⁰ system with a single, unsymmetrized Dˣ⁺ resonance.
-"""
-const model3 = let
-    ch = πDD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺), ZeroBW(m=mDˣ⁺, Γ=ΓDˣ⁺))
-    # 
-    grid = interpolated(ch, m_cutoff; mstep = e_step / 1e3)
-    Amplitude((grid,))
-end
-
-# πDD: Dˣ⁺
-const model4 = Amplitude(
-    interpolated(
-        DˣD((m1=mπ⁺, m2=mD⁰, m3=mD⁰), BW(m=mDˣ⁺, Γ=ΓDˣ⁺)),
-        m_cutoff; mstep = e_step / 1e3))
-# 
-# 
-modelnames = [:model0, :model1, :model2, :model3, :model4]
-const Nm = length(modelnames)
-
-
-
-# let
-#     @time effrangepars = # 12s
-#         effectiverangeexpansion(
-#             Δe -> denominator_II(model0, Eᵦˣ⁺ + Δe, δm0_val),
-#             Δe -> k3b(Eᵦˣ⁺ + Δe),
-#             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺)) / 20, 50)))
-#     # 
-#     (; tophysicsunits(effrangepars)..., effrangepars...)
-# end
-
-
-df = DataFrame(; modelnames)
-df.model = eval.(df.modelnames)
-# 
-df1 = DataFrame(zeros(Complex{Float64}, Nm, 4 * 3),
-    [:a⁻¹, :r, :r_fm, :N,
-        :a⁻¹⁺ᵟ, :r⁺ᵟ, :r_fm⁺ᵟ, :N⁺ᵟ,
-        :a⁻¹⁻ᵟ, :r⁻ᵟ, :r_fm⁻ᵟ, :N⁻ᵟ])
-# 
-df2 = DataFrame(
-    zeros(Float64, Nm, 1 * 3),
-    [:a_fm, :a_fm⁺ᵟ, :a_fm⁻ᵟ,])
-# 
-df = hcat(df, df1, df2)
-
-let Nappr = 150, Rexp = abs(imag(Eᵦˣ⁺)) / 20
-    # 
-    for i in 1:Nm
-        𝒜 = df.model[i]
-        @time effrangepars = # 12s
-            effectiverangeexpansion(
-                Δe -> denominator_II(𝒜, Eᵦˣ⁺ + Δe, δm0_val),
-                Δe -> k3b(Eᵦˣ⁺ + Δe),
-                ComplexBranchPointExpansion(CircularSum(Rexp, Nappr)))
-        # 
-        efrpars = (; tophysicsunits(effrangepars)..., effrangepars...)
-        # 
-        df.a_fm[i] = efrpars.a_fm
-        df.r_fm[i] = efrpars.r_fm
-        df.a⁻¹[i] = efrpars.a⁻¹
-        df.r[i] = efrpars.r
-        df.N[i] = efrpars.N
+# Store central and shifted expansions in the column layout used by the paper plots.
+function comparison_table(models, δm)
+    table = Dict{String,Any}("modelnames" => collect(keys(models)))
+    for (suffix, shift) in (("", 0), ("⁺ᵟ", 1), ("⁻ᵟ", -1))
+        rows = [parameters(model, Measurements.value(δm) + shift * Measurements.uncertainty(δm)) for model in models]
+        for key in keys(first(rows))
+            name = string(key, suffix)
+            table[name] = getproperty.(rows, key)
+            if key in (:a_fm, :r_fm)
+                table[name * "_round"] = round.(table[name]; digits=2)
+            end
+        end
     end
+    table
 end
 
-let Nappr = 150, Rexp = abs(imag(Eᵦˣ⁺)) / 20
-    # 
-    for i in 1:Nm
-        𝒜 = df.model[i]
-        # 
-        # dm0+δdm0
-        @time effrangepars⁺ᵟ = # 12s
-            effectiverangeexpansion(
-                Δe -> denominator_II(𝒜, Eᵦˣ⁺ + Δe, δm0_val + δm0.err),
-                Δe -> k3b(Eᵦˣ⁺ + Δe),
-                ComplexBranchPointExpansion(CircularSum(Rexp, Nappr)))
-        # 
-        efrpars⁺ᵟ = (; tophysicsunits(effrangepars⁺ᵟ)..., effrangepars⁺ᵟ...)
-        # 
-        df.a_fm⁺ᵟ[i] = efrpars⁺ᵟ.a_fm
-        df.r_fm⁺ᵟ[i] = efrpars⁺ᵟ.r_fm
-        df.a⁻¹⁺ᵟ[i] = efrpars⁺ᵟ.a⁻¹
-        df.r⁺ᵟ[i] = efrpars⁺ᵟ.r
-        df.N⁺ᵟ[i] = efrpars⁺ᵟ.N
-        #
-        # dm0-δdm0
-        @time effrangepars⁻ᵟ = # 12s
-            effectiverangeexpansion(
-                Δe -> denominator_II(𝒜, Eᵦˣ⁺ + Δe, δm0_val - δm0.err),
-                Δe -> k3b(Eᵦˣ⁺ + Δe),
-                ComplexBranchPointExpansion(CircularSum(Rexp, Nappr)))
-        # 
-        efrpars⁻ᵟ = (; tophysicsunits(effrangepars⁻ᵟ)..., effrangepars⁻ᵟ...)
-        # 
-        df.a_fm⁻ᵟ[i] = efrpars⁻ᵟ.a_fm
-        df.r_fm⁻ᵟ[i] = efrpars⁻ᵟ.r_fm
-        df.a⁻¹⁻ᵟ[i] = efrpars⁻ᵟ.a⁻¹
-        df.r⁻ᵟ[i] = efrpars⁻ᵟ.r
-        df.N⁻ᵟ[i] = efrpars⁻ᵟ.N
-    end
+if abspath(PROGRAM_FILE) == @__FILE__
+    table = comparison_table(comparison_models(), δm0)
+    writejson(joinpath(nominal, "effective-range-table.json"), table)
 end
-
-
-# test
-summarized_columns = vcat((["a_fm" "r_fm"] .* ["", "⁺ᵟ", "⁻ᵟ"])...)
-df_summary = select(df, :modelnames,
-    summarized_columns .=> ByRow(x -> round(x; digits=2)) .=> summarized_columns .* "_round")
-print(df_summary)
-
-md"""
-- The effective range is positive +0.15 fm for the model with one Dˣ⁺ resonance (model3).
-The positive slope comes from the two-body loop integral. 
-- Once the OPE is included (model2), | Dˣ⁺ + Dˣ⁺ |², the effective range turns negative, -0.78 fm
-- The next step is to add two other three-body thresholds, D⁰D⁺π⁰ and D⁰D⁺γ, where the Dˣ⁺ can decay, the effective range changes unsignificantly, -0.63 fm
-- The full model is obtained by adding the Dˣ⁰D⁺ threshold, the value of the effective range is shifted to -4.36 fm
-"""
-
-writejson(joinpath("results", "nominal", "effective-range-table.json"),
-    hcat(df_summary, select(df, Not([:modelnames, :model]))))
-#
-

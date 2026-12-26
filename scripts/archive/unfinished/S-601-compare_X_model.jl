@@ -1,5 +1,5 @@
 using Pkg
-cd(joinpath(@__DIR__, "..", ".."))
+cd(joinpath(@__DIR__, "..", "..", ".."))
 Pkg.activate(".")
 # 
 using X2DDpi
@@ -14,7 +14,7 @@ settings = transformdictrecursively!(readjson("settings.json"), ifstringgivemeas
 @unpack δm0 = settings["fitresults"]
 
 # retrieve the model
-modelDict = readjson(joinpath("results", "nominal", "X_model.json"))
+modelDict = readjson(joinpath("results", "archive", "nominal", "X_model.json"))
 ichannels = restoregrid.(modelDict["ichannels"])
 channels = getproperty.(ichannels, :channel)
 

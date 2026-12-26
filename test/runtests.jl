@@ -99,16 +99,18 @@ include("test-mass-api.jl")
 include("test-WithThrE.jl")
 
 @testset "Nominal Tcc pole and continuation" begin
-    nominal = joinpath(@__DIR__, "..", "results", "nominal")
-    model = readjson(joinpath(nominal, "model.json"))
+    results = joinpath(@__DIR__, "..", "results")
+    model = readjson(joinpath(results, "nominal", "model.json"))
     channels = Tuple(interpolated.(model["ichannels"]))
-    pole = pole_position(Amplitude(channels), -0.3592)
+    central(value) = parse(Float64, first(split(value)))
+    fit = readjson(joinpath(@__DIR__, "..", "settings.json"))["fitresults"]
+    pole = pole_position(Amplitude(channels), central(fit["δm0"]))
 
     # The published values are rounded MeV offsets with a signed full width.
-    published = readjson(joinpath(nominal, "pole_default.json"))["pole_position"]["pole_sv"]
-    central(key) = parse(Float64, first(split(published[key])))
-    @test pole.m_pole ≈ central("m_pole") atol = 5e-4
-    @test 2 * pole.half_Γ_pole ≈ central("Γ_pole") atol = 5e-4
+    pole_file = joinpath(results, "archive", "nominal", "pole_default.json")
+    published = readjson(pole_file)["pole_position"]["pole_sv"]
+    @test pole.m_pole ≈ central(published["m_pole"]) atol = 5e-4
+    @test 2 * pole.half_Γ_pole ≈ central(published["Γ_pole"]) atol = 5e-4
 
     # π⁺D⁰D⁰ at 100 keV to the right of the branch point. Reference from
     # master (8b3a811), summing the two separate Cuhre contours at rtol=1e-8.

@@ -1,9 +1,35 @@
-# Expansion at the complex D⁰D*⁺ threshold
+# Nominal Tcc⁺ pole and expansion at the complex D⁰D*⁺ threshold
 
 Run `julia --project=. scripts/S-413-nominal-ere.jl` from the repository root. Add `--plot` to regenerate the figure.
 It reads the three stored grids in [model.json](../results/nominal/model.json)
 and the central subtraction point in [settings.json](../settings.json).
-[ere-kstar.json](../results/nominal/ere-kstar.json) contains the coefficients and checks.
+[S-413](S-413-nominal-ere.jl) writes the [central results](../results/nominal/ere-kstar.json),
+coefficients and checks together. The subtraction point $\delta m$ is the
+central value of `fitresults.δm0`. It fixes the real subtraction in the
+inverse amplitude and is distinct from the pole position.
+
+## Direct pole search
+
+For the nominal three-channel amplitude without additional corrections,
+write $m(E)=m_D+m_{D^{*+}}+E$ in consistent units. With $\Sigma_c$ the
+dispersive integral for channel $c$, below the real axis we use
+
+$$
+D_{\rm II}(E)=\sum_c\left[
+\operatorname{Re}\Sigma_c(m(\delta m))-\Sigma_c(m(E))-2i\rho_c(m(E))
+\right].
+$$
+
+[`pole_position`](../src/denominator.jl) minimizes $|1000D_{\rm II}(E)|^2$
+over the real and imaginary parts of $E$. The script checks the residual
+and requires a lower-half-plane solution. It stores
+$E_p=m_{\rm pole}-i\Gamma/2$ in `Epole_MeV`, relative to the **real**
+D⁰D*⁺ threshold. The pole lies beyond the triangle radius in $k$, so
+we search the full amplitude directly.
+
+[S-007](S-007-polesearch.jl) propagates the uncertainty in $\delta m$ by
+interpolating the [pole scan](../results/nominal/pole_default.json). Its signed
+field `Γ_pole` equals $2\operatorname{Im} E_p$.
 
 ## One circle on two sheets
 
@@ -64,9 +90,23 @@ r_{\rm constant}=2c_2/k_0^2,\qquad
 r_{\rm even}=2K'(0).
 $$
 
-The derivative is with respect to $k^2$. Convert inverse momenta to lengths
-with $\hbar c$. The JSON arrays for $D/N$ and $K$ use ascending powers of
-$q$ and $q^2$, respectively.
+The derivative is with respect to $k^2$. Both normalizations give the same
+constant term. The quadratic terms differ because $B$ varies with $k^2$,
+so $r_{\rm even}=r_{\rm constant}-2a^{-1}B'(0)/B(0)$ in natural units.
+
+In the JSON, `D_over_N_MeV` and `A_over_B_MeV` contain coefficients in
+ascending powers of $q$ and $q^2$, respectively. Calling the latter
+coefficients $d_j$ and using `k_scale_MeV` for $k_0$, the lengths in fm are
+
+$$
+a=\frac{\hbar c}{d_0},\qquad
+r_{\rm constant}=\frac{2\hbar c}{k_0^2}c_2,\qquad
+r_{\rm even}=\frac{2\hbar c}{k_0^2}d_1.
+$$
+
+These are `a_fm`, `r_constant_fm` and `r_even_fm`. Quote the normalization
+when reporting a range. [S-002](S-002-effectiverange.jl) uses matching at
+the real threshold and reports range limits from width constraints.
 
 ## Triangle and convergence checks
 
@@ -101,7 +141,8 @@ $(E-E_j)\log(E_j-E)$ at grid knots $E_j$. They cancel in $B$. The grid
 check finds a negligible effect on the nominal inverse scattering length
 and effective range. Higher orders are more sensitive.
 
-Run `julia --project=. scripts/S-414-check-ere-grid.jl` to regenerate
+Run [S-414](S-414-check-ere-grid.jl) with
+`julia --project=. scripts/S-414-check-ere-grid.jl` to regenerate
 [ere-grid.json](../results/nominal/ere-grid.json). Subsample a common fine
 grid at fixed cutoff and contour. For each even coefficient, compare the
 successive differences and extrapolate the finest pair assuming quadratic
@@ -115,3 +156,37 @@ $$
 Rows follow the listed spacings and columns follow the listed powers.
 The relative shift is $|\hat c(0)/c_{\rm stored}-1|$.
 The expansion retains the stored nominal grid without applying this correction.
+
+## Related calculations
+
+The following studies answer different questions from the local expansion.
+Run each script from the repository root with `julia --project=.` followed by its path.
+
+- [S-002](S-002-effectiverange.jl) matches the real-threshold inverse amplitude
+  and converts width limits into range bounds. [S-003](S-003-plotinverseamplitude.jl)
+  plots the comparison with the nonrelativistic approximation.
+- [S-007](S-007-polesearch.jl) scans the subtraction point over the configured
+  grid and repeats the search for each statistical and systematic width limit.
+  [S-009](S-009-plotcomplexplane.jl) shows these trajectories and the branch
+  points in the same energy coordinates.
+- [S-400](S-400-effectiverangecauchy.jl) compares the full model with models
+  that successively omit the neutral resonance, retain only the charged-pion
+  channel, retain a single pion pairing, and simplify the spin factor.
+  It keeps a finite-radius energy contour and varies the subtraction
+  point by its quoted uncertainty. [S-401](S-401-plotcompositeness.jl) uses
+  this table for compositeness. [S-405](S-405-validate-effrange-expansion.jl)
+  compares the approximations with the corresponding amplitudes.
+- [S-407](S-407-fit-intervals.jl) fits real-energy samples of the charged-pion
+  and full models. For each window it solves the complex least-squares problem
+
+$$
+\min_{\beta}\sum_j |D(E_j)-X_j\beta|^2,\qquad
+X_j=(1,-ik_j,k_j^2/2),\qquad
+\beta=(N/a,N,Nr)^T.
+$$
+
+Here $k_j$ is in GeV. In the [fit results](../results/nominal/ere-interval-fits.json),
+`minimum` divides the squared residual by $\sum_j |D(E_j)|^2$.
+The fitted parameters describe the selected interval. Both S-400 and S-407
+use the convention $\hbar c/\operatorname{Re}(a^{-1})$ for
+`a_fm`. Use the complex inverse length in GeV to recover the complex length.

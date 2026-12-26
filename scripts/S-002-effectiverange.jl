@@ -1,14 +1,10 @@
-using Pkg
-cd(joinpath(@__DIR__,".."))
-Pkg.activate(".")
-# 
 using X2DDpi
 using Parameters
 using Measurements
-using Interpolations
-using Statistics
+const root = joinpath(@__DIR__, "..")
+const nominal = joinpath(root, "results", "nominal")
 
-settings = transformdictrecursively!(readjson("settings.json"), ifstringgivemeasurement)
+settings = transformdictrecursively!(readjson(joinpath(root, "settings.json")), ifstringgivemeasurement)
 #
 @unpack δm0 = settings["fitresults"]
 
@@ -16,11 +12,10 @@ settings = transformdictrecursively!(readjson("settings.json"), ifstringgivemeas
 @unpack Γ0_90CL_stat, Γ0_95CL_stat = settings["fitresults"]
 
 # retrieve the model
-modelDict = readjson(joinpath("results","nominal","model.json"))
-ichannels = interpolated.(d2nt.(modelDict["ichannels"]))
-channels = getproperty.(ichannels, :channel)
+modelDict = readjson(joinpath(nominal, "model.json"))
+ichannels = Tuple(restoregrid.(modelDict["ichannels"]))
 
-ampX0 = Amplitude(Tuple(ichannels), zero) # zero is 1/Γ
+ampX0 = Amplitude(ichannels)
 
 # naive size estimation
 γ = sqrt(-2μDˣ⁺D⁰*1e3*δm0)
@@ -44,7 +39,7 @@ Z(r,a) = 1-sqrt(1/(1+abs(2r/a)))
 Z_90CL, Z_95CL = Z.([r_90CL, r_95CL],real(scattering_length))
 
 # save results to a file
-writejson(joinpath("results","nominal","effective_range.json"), transformdictrecursively!(
+writejson(joinpath(nominal, "effective_range.json"), transformdictrecursively!(
         Dict{Symbol,Any}(
             :size_estimate => Dict{Symbol,Any}(
                 :momentum => γ,
@@ -74,7 +69,7 @@ D_nonrel_δm0(e) = denominator_I(NonRelBW(), e+1e-6im, δm0.val)
 # 
 invA_nonrel, invA_advans = D_nonrel_δm0.(ev), D_advans_δm0.(ev)
 
-writejson(joinpath("results","nominal","inverse_amplitude.json"),
+writejson(joinpath(nominal, "inverse_amplitude.json"),
         Dict(
             :inverse_amplitude => Dict{Symbol,Any}(
                 :mgrid => ev,

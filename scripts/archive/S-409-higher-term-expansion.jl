@@ -1,5 +1,5 @@
 using Pkg
-cd(joinpath(@__DIR__, ".."))
+cd(joinpath(@__DIR__, "..", ".."))
 Pkg.activate(".")
 # 
 using X2DDpi
@@ -73,7 +73,7 @@ df_summary = select(df, :factor, :Npoints,
     [:a_fm, :r_fm] .=> ByRow(x -> round(x; digits=2)) .=> [:a_fm, :r_fm],
     :ξ, :ζ)
 
-writejson(joinpath("results", "nominal", "higher-term-table.json"), df_summary)
+writejson(joinpath("results", "archive", "nominal", "higher-term-table.json"), df_summary)
 
 
 let xlim = (-0.5, 0.5)
@@ -118,7 +118,7 @@ let xlim = (-0.5, 0.5)
     end
     plot!()
 end
-savefig(joinpath("plots", "ope-R-circlesize.pdf"))
+savefig(joinpath("plots", "archive", "ope-R-circlesize.pdf"))
 
 function discdown(x, x0, f)
     ϵ = 1e-6
@@ -142,4 +142,4 @@ let
     plot!(sp=2, factor ∘ real ∘ ΔR, 0.0, 0.1, lab="", c=1, lw=2,
         ylim=(-0.2, 0.2))
 end
-savefig(joinpath("plots", "difference-in-disc.pdf"))
+savefig(joinpath("plots", "archive", "difference-in-disc.pdf"))

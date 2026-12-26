@@ -5,6 +5,15 @@ const root = joinpath(@__DIR__, "..")
 const nominal = joinpath(root, "results", "nominal")
 const M = sqrt(mDˣ⁺^2 - im * mDˣ⁺ * ΓDˣ⁺)
 const k₀ = 0.010 # GeV, scale for the dimensionless variable q = k*/k₀
+const contour = (radius=0.008, n=64) # GeV, half-circle nodes
+
+# Use the stored grids and central subtraction point for both the results and grid check.
+function nominal_inputs()
+    grids = readjson(joinpath(nominal, "model.json"))["ichannels"]
+    fit = readjson(joinpath(root, "settings.json"))["fitresults"]
+    δm = parse(Float64, first(split(fit["δm0"])))
+    (; grids, model=Amplitude(Tuple(restoregrid.(grids))), δm)
+end
 
 # Invert the relativistic k3b locally, with both square roots positive at zero width.
 energy(k) = m2e(sqrt(M^2 + k^2) + sqrt(mD⁰^2 + k^2))
@@ -75,21 +84,23 @@ function nearest_kink(grids)
     (; E_MeV=m2e(x), radius_MeV=1000abs(k3b(m2e(x))), slope_jump_per_GeV=jumps[x])
 end
 
-# Restore all three grids without fitting or resampling.
+# Locate the pole directly and expand the same amplitude at the complex threshold.
 function main()
-    grids = readjson(joinpath(nominal, "model.json"))["ichannels"]
-    model = Amplitude(Tuple(restoregrid.(grids)))
+    (; grids, model, δm) = nominal_inputs()
+    pole = pole_position(model, δm)
+    Epole_MeV = complex(pole.m_pole, pole.half_Γ_pole)
+    @assert imag(Epole_MeV) < 0 && pole.invD < 1e-6
     grid_kink = nearest_kink(grids)
-    @show grid_kink
-    δm = parse(Float64, first(split(readjson(joinpath(root, "settings.json"))["fitresults"]["δm0"])))
     @assert all(c -> first(branch_points(c)) ≈ M + mD⁰, model.ik)
     Etriangle = triangle_energy()
     ktriangle_MeV = 1000k3b(Etriangle)
-    p = expansion(model, δm, 0.008, 64)
+    p = expansion(model, δm, contour.radius, contour.n)
+    @assert isapprox(p.coefficients[1], p.ere[1]; rtol=1e-6)
     r_constant_fm = 2fm_times_mev * p.coefficients[3] / (1000k₀)^2
     r_even_fm = 2fm_times_mev * p.ere[2] / (1000k₀)^2
     a_fm = fm_times_mev / p.ere[1]
-    @show Eᵦˣ⁺ Etriangle ktriangle_MeV abs(ktriangle_MeV) a_fm r_constant_fm r_even_fm
+    @show Epole_MeV a_fm r_constant_fm r_even_fm
+    @show Eᵦˣ⁺ Etriangle ktriangle_MeV abs(ktriangle_MeV)
     @show p.N p.coefficients p.ere p.ratios
 
     # Vary radius and discretization separately, then together.
@@ -111,10 +122,12 @@ function main()
         abs(k) == 5 && @assert last(errors) < 1e-6
         (; k_MeV=k, errors)
     end
-    result = (; δm_MeV=δm, Ebranch_MeV=Eᵦˣ⁺, Etriangle_MeV=Etriangle,
-        ktriangle_MeV, triangle_radius_MeV=abs(ktriangle_MeV), grid_kink, k_scale_MeV=1000k₀, radius_MeV=8, n=64, p.N,
-        D_over_N_MeV=p.coefficients, A_over_B_MeV=p.ere, a_fm, r_constant_fm,
-        r_even_fm, stability, triangle_estimates_MeV=p.ratios, endpoint,
+    result = (; δm_MeV=δm, Epole_MeV, a_fm, r_constant_fm, r_even_fm,
+        Ebranch_MeV=Eᵦˣ⁺, Etriangle_MeV=Etriangle,
+        ktriangle_MeV, triangle_radius_MeV=abs(ktriangle_MeV), grid_kink,
+        k_scale_MeV=1000k₀, radius_MeV=1000contour.radius, contour.n, p.N,
+        D_over_N_MeV=p.coefficients, A_over_B_MeV=p.ere,
+        stability, triangle_estimates_MeV=p.ratios, endpoint,
         orders=[2, 4, 7], errors)
     writejson(joinpath(nominal, "ere-kstar.json"), result)
     return model, δm, p
