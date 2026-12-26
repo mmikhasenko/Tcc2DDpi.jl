@@ -110,3 +110,22 @@ at fixed grid, excluding interpolation uncertainty.
 The dashed line marks the modulus of a complex singularity. The real
 momentum scan does not pass through it. The nominal pole lies outside
 this circle, so the local series cannot justify extrapolating to the pole.
+
+## Sensitivity to linear interpolation
+
+Run `julia --project=. scripts/S-413-nominal-ere.jl --grid` to regenerate
+the [grid study](../results/nominal/ere-grid.md). The script evaluates all
+three channels on a 1.5 keV mesh and takes every second, fourth or eighth
+sample for the coarser grids. The cutoff, subtraction point, 8 MeV contour
+and 64 nodes stay fixed. The rebuilt 3 keV grid reproduces the stored
+coefficients to the precision shown. The odd coefficients agree on all grids.
+
+For each even coefficient the ratio
+$|c(4h)-c(2h)|/|c(2h)-c(h)|$ ranges from 3.92 to 4.21 across the two
+triplets, consistent with a leading quadratic error. Extrapolating the
+finest pair to zero spacing shifts $a^{-1}$ and the constant-normalization
+$r$ by 0.0011% and 0.028%, respectively, relative to the nominal model.
+The shifts grow to 0.83% for $c_4$ and 4.9% for $c_6$. The nominal grid
+therefore gives stable leading parameters, while precision work on the
+sixth-order term warrants refinement. These shifts estimate the effect
+of grid spacing at fixed order and do not bound the full Taylor remainder.

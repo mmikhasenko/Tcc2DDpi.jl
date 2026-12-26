@@ -1,5 +1,7 @@
 # Run with julia --project=. scripts/S-413-nominal-ere.jl
 using X2DDpi
+using Interpolations: interpolate, Gridded, Linear
+using Printf
 
 const root = joinpath(@__DIR__, "..")
 const nominal = joinpath(root, "results", "nominal")
@@ -120,6 +122,52 @@ function main()
     return model, δm, p
 end
 
+# Select a subset of knots at fixed spacing and the common cutoff, including a short last interval.
+function thin_grid(c, stride)
+    knots = only(c.itr.knots)
+    m = knots[1:stride:end-1]
+    push!(m, c.cutoff)
+    itr = interpolate((m,), c.itr.(m), Gridded(Linear()))
+    interpolated(c.channel, c.cutoff, c.cutoffratio, itr)
+end
+
+# Compare the even coefficients of D/N at fixed contour and subtraction point.
+function grid_study(fine, δm, nominal_result)
+    rows = map((8, 4, 2, 1)) do stride
+        model = Amplitude(map(c -> thin_grid(c, stride), fine))
+        p = expansion(model, δm, 0.008, 64)
+        @assert p.coefficients[2:2:end] ≈ nominal_result.coefficients[2:2:end]
+        p.coefficients[1:2:end]
+    end
+    # Cancel the leading h² term in the two finest grids.
+    limit = (4 * rows[4] - rows[3]) / 3
+    table = IOBuffer()
+    println(table, "# Linear interpolation at fixed contour\n")
+    println(table, "All three channels use an 8 MeV contour with 64 nodes. Coefficients refer to `D/N` with `q = k*/(10 MeV)`.")
+    println(table, "The zero-step estimate uses (4c(1.5) − c(3))/3. The 3 (stored) row uses model.json.\n")
+    println(table, "| h (keV) | a⁻¹ (MeV) | r (fm) | c₄ (MeV) | c₆ (MeV) |")
+    println(table, "|---|---:|---:|---:|---:|")
+    for (label, c) in zip(("12", "6", "3", "1.5", "0 (estimate)", "3 (stored)"),
+                          (rows..., limit, nominal_result.coefficients[1:2:end]))
+        r = 2fm_times_mev * c[2] / (1000k₀)^2
+        cells = [@sprintf("%.7f%+.7fi", real(x), imag(x)) for x in (c[1], r, c[3], c[4])]
+        println(table, "| ", label, " | ", join(cells, " | "), " |")
+    end
+    change = abs.(limit ./ nominal_result.coefficients[1:2:end] .- 1)
+    percentages = [@sprintf("%.4g%%", 100x) for x in change]
+    println(table, "| Relative shift | ", join(percentages, " | "), " |")
+    println(table, "\nThe relative shift is the magnitude of the extrapolated change divided by the stored magnitude.")
+    println(table, "For a leading h² error the ratio of successive differences approaches 4.\n")
+    println(table, "| h (keV) | a⁻¹ | r | c₄ | c₆ |")
+    println(table, "|---|---:|---:|---:|---:|")
+    for (i, label) in enumerate(("12 → 6 → 3", "6 → 3 → 1.5"))
+        ratio = abs.((rows[i] - rows[i+1]) ./ (rows[i+1] - rows[i+2]))
+        cells = [@sprintf("%.2f", x) for x in ratio]
+        println(table, "| ", label, " | ", join(cells, " | "), " |")
+    end
+    return String(take!(table))
+end
+
 # Scan real momenta with both signs and mark the modulus of the triangle momentum.
 function plot_errors(model, δm, p)
     x = 4:0.25:28
@@ -137,6 +185,12 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     model, δm, p = main()
+    if "--grid" in ARGS
+        fine = map(c -> interpolated(c.channel, c.cutoff; mstep=1.5e-6), model.ik)
+        table = grid_study(fine, δm, p)
+        print(table)
+        write(joinpath(nominal, "ere-grid.md"), table)
+    end
     if "--plot" in ARGS
         using Plots
         plot_errors(model, δm, p)
