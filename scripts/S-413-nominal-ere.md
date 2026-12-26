@@ -27,11 +27,9 @@ $E_p=m_{\rm pole}-i\Gamma/2$ in `Epole_MeV`, relative to the **real**
 D⁰D*⁺ threshold. The pole lies beyond the triangle radius in $k$, so
 we search the full amplitude directly.
 
-[S-007](S-007-polesearch.jl) interpolates a scan in $\delta m$ to propagate
-its uncertainty. The [published reference](../results/nominal/pole_default.json)
-uses the signed convention `Γ_pole` $=2\operatorname{Im} E_p$.
-The [regression test](../test/runtests.jl) compares both components with
-that rounded reference.
+[S-007](S-007-polesearch.jl) propagates the uncertainty in $\delta m$ by
+interpolating the [pole scan](../results/nominal/pole_default.json). Its signed
+field `Γ_pole` equals $2\operatorname{Im} E_p$.
 
 ## One circle on two sheets
 
@@ -174,7 +172,7 @@ Run each script from the repository root with `julia --project=.` followed by it
 - [S-400](S-400-effectiverangecauchy.jl) compares the full model with models
   that successively omit the neutral resonance, retain only the charged-pion
   channel, retain a single pion pairing, and simplify the spin factor.
-  It keeps the original finite-radius energy contour and varies the subtraction
+  It keeps a finite-radius energy contour and varies the subtraction
   point by its quoted uncertainty. [S-401](S-401-plotcompositeness.jl) uses
   this table for compositeness. [S-405](S-405-validate-effrange-expansion.jl)
   compares the approximations with the corresponding amplitudes.
@@ -190,5 +188,5 @@ $$
 Here $k_j$ is in GeV. In the [fit results](../results/nominal/ere-interval-fits.json),
 `minimum` divides the squared residual by $\sum_j |D(E_j)|^2$.
 The fitted parameters describe the selected interval. Both S-400 and S-407
-use the historical convention $\hbar c/\operatorname{Re}(a^{-1})$ for
+use the convention $\hbar c/\operatorname{Re}(a^{-1})$ for
 `a_fm`. Use the complex inverse length in GeV to recover the complex length.

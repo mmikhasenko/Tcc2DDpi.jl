@@ -1,13 +1,7 @@
 # Analysis of Tcc⁺ → D⁰D⁰π⁺ amplitude
 
-The code is used for several projects:
-
-- [LHCb-ANA-2020-041 (internal twiki page)](https://twiki.cern.ch/twiki/bin/viewauth/LHCbPhysics/X2DDstar)
-- [LHCb-PAPER-2021-031 (public page)](https://lhcbproject.web.cern.ch/Publications/LHCbProjectPublic/LHCb-PAPER-2021-032.html) published by [Nature Physics](https://www.nature.com/articles/s41567-022-01614-y)
-- [LHCb-PAPER-2021-032 (public page)](https://lhcbproject.web.cern.ch/Publications/LHCbProjectPublic/LHCb-PAPER-2021-031.html) published by [Nature Communication](https://www.nature.com/articles/s41467-022-30206-w)
-- [Arxiv:2203.04622](https://arxiv.org/abs/2203.04622) Accurate computation of the effective-range parameters
-
-The code implements an analytic continuation of the amplitude to the complex plane and calculation of the effective range parameters.
+X2DDpi continues the Tcc⁺ amplitude into the complex energy plane and extracts
+the pole position, scattering length and effective range.
 
 ## Nominal analytic continuation
 
@@ -91,19 +85,9 @@ The once-subtracted dispersion integral integrates over squared mass, with
 subtraction at `s=0`. Its upper-rim imaginary part approaches `ρ_thr`; real
 arguments use a `1e-9im` GeV regulator, equivalent to the former `1e-6im` MeV.
 
-### Migrating callers and caches
+### Continuation and stored grids
 
-Version 0.2 changes the meaning of the phase-space and dispersion arguments.
-Replace `ρ_thr(channel, e)` with `ρ_thr(channel, e2m(e))`, and do the same for
-`ρ_tb` and `dispersive`. For interpolation, replace
-`interpolated(channel, cutoff; estep=step)` with
-`interpolated(channel, e2m(cutoff); mstep=step/1000)` when the old values are MeV.
-The draft PR's intermediate `e_step` keyword is also replaced by `mstep` in GeV.
-Settings use `e_cutoff` and `e_step`, both in MeV. Convert them explicitly when
-constructing an interpolator. `mstep` matches xDDPhaseSpace's keyword and units.
-
-Use one grid per physical channel. Replace pairs of `ChannelWithIntegrationMethod`
-wrappers with `interpolated(channel, cutoff; mstep)`. For pion and photon
+Use one grid per physical channel. For pion and photon
 channels, complex masses must satisfy `imag(m) ≤ 0`. The two isobar contributions
 are integrated together by `ρ_thr` using separate contours.
 
@@ -113,12 +97,8 @@ To cross an isolated complex branch cut of the density itself, use
 `ρ_thr(channel, m) + discontinuity(channel, m)`. For distinct thresholds,
 specify `:R12` or `:R13` as the third argument to `discontinuity`.
 
-New grids store `cutoff` and `knots` in GeV with `schema_version = 1`.
-Use `grid.cutoff` in place of `grid.m_cutoff`. The shared `interpolated(entry)`
-constructor also reads older mass grids marked with `m_cutoff`. Use
-`restoregrid(entry)` for Tcc archives, including DˣD grids and unversioned
-`cutoff` records in MeV relative to the D⁰D*⁺ threshold. Missing historical
-photon couplings default to `(1.0, -3.77)`. Stored grids load without resampling.
+Grids store `cutoff` and `knots` in GeV. Use `restoregrid(entry)` to load
+a stored Tcc grid without resampling.
 
 ### Validation
 
@@ -137,12 +117,9 @@ To refresh the published notebooks and documentation, see the [local site build 
 
 ## Analysis scripts
 
-Run individual calculations with `julia --project=. scripts/<filename>.jl`. The
-[archive](scripts/archive/README.md) records earlier expansion methods and unfinished studies.
-The paper calculations below can regenerate historical outputs with the current grids.
-Keep a copy of the published files when comparing versions.
+Run individual calculations with `julia --project=. scripts/<filename>.jl`.
 
-1. **Nominal model and paper analyses**
+1. **Nominal model and observables**
 
    - [`S-000-model.jl`](scripts/S-000-model.jl) build the default model, cache the tables
    - [`S-001-computeasymptotics.jl`](scripts/S-001-computeasymptotics.jl) save ρInf
@@ -170,7 +147,7 @@ Keep a copy of the published files when comparing versions.
 
    - [`S-200-pole_vs_g1g2.jl`](scripts/S-200-pole_vs_g1g2.jl)
 
-4. **Complex plane** for [EP news](https://ep-news.web.cern.ch/content/lhcb-discovers-double-charm-tetraquark)
+4. **Complex plane**
 
    - [`S-300-complexplaneongrid.jl`](scripts/S-300-complexplaneongrid.jl) Compute the values on the complex grid using the default model
    - [`S-301-DxD_model_without_interference.jl`](scripts/S-301-DxD_model_without_interference.jl) Compute the values on the complex grid using a simplified model
@@ -182,7 +159,7 @@ Keep a copy of the published files when comparing versions.
    - [`S-413-nominal-ere.jl`](scripts/S-413-nominal-ere.jl) nominal pole and complex-threshold expansion ([derivation](scripts/S-413-nominal-ere.md))
    - [`S-414-check-ere-grid.jl`](scripts/S-414-check-ere-grid.jl) interpolation check for the nominal expansion
 
-   - [S-400](scripts/S-400-effectiverangecauchy.jl) compare five models on the paper’s energy contour ([table](results/nominal/effective-range-table.json))
+   - [S-400](scripts/S-400-effectiverangecauchy.jl) compare five models on a fixed energy contour ([table](results/nominal/effective-range-table.json))
    - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/S-400-effectiverangecauchy.jl)
    - [`S-403-effect-of-pion-exchange.jl`](scripts/S-403-effect-of-pion-exchange.jl) comparison of the (Dˣ⁺ + Dˣ⁺) model with the (one-Dˣ⁺) model.
    - [S-405](scripts/S-405-validate-effrange-expansion.jl) compare the S-400 approximations with the full amplitudes using the S-002 normalization on the real axis
@@ -190,7 +167,9 @@ Keep a copy of the published files when comparing versions.
    - [S-407](scripts/S-407-fit-intervals.jl) compare [real-axis fits](results/nominal/ere-interval-fits.json) across energy intervals for the pion and full models
    - [`S-408-second-threshold.jl`](scripts/S-408-second-threshold.jl) Effective range for the second threshold
 
-6. **Additional plots for talks**
+6. **Additional plots**
 
    - [`S-900-howwidthismade.jl`](scripts/S-900-howwidthismade.jl) contributions to the width
    - [`N-902-triangle_singularity.jl`](notebooks/N-902-triangle_singularity.jl) Position of the triangle singularity in the complex energy plane
+
+[Archive of earlier methods, results and publications](scripts/archive/README.md)

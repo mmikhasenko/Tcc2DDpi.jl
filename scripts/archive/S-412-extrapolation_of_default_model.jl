@@ -73,7 +73,7 @@ ssc = effective_range_extrapolation(ere_scan)
 @show ssc.inva_regression * 1000;
 
 writejson(
-    joinpath("results",
+    joinpath("results", "archive",
     "nominal",
     "effective-range-extrapolation.json"),
     ssc)

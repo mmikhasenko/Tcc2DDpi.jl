@@ -65,7 +65,7 @@ steps = [0.001, 0.003, 0.007]
 dfv = map(steps) do _estep
     @show _estep
 
-    filename = joinpath("results","nominal","df_radius_cutoff=$(e_cutoff)_estep=$(_estep).csv")
+    filename = joinpath("results", "archive", "nominal","df_radius_cutoff=$(e_cutoff)_estep=$(_estep).csv")
     if isfile(filename)
         println("Using the file")
         return CSV.File(filename) |> DataFrame

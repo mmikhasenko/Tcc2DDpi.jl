@@ -70,7 +70,7 @@ end
             foreach(checkcaches, x)
         end
     end
-    for file in ("nominal/X_model.json", "nominal/setofmodelg1g2.json", "Dstar_p3/model.json")
+    for file in ("archive/nominal/X_model.json", "nominal/setofmodelg1g2.json", "archive/Dstar_p3/model.json")
         checkcaches(readjson(joinpath(@__DIR__, "..", "results", file)))
     end
 end
