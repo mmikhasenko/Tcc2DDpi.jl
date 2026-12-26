@@ -39,13 +39,13 @@ end
 
 
 """
-    k3b(e)
+    k3b(e[, M])
 
-Full relativistic expression for Dˣ⁺D⁰ break-up momentum
+Relativistic Dˣ⁺D⁰ momentum in GeV for a complex D* pole mass `M` in GeV.
+The default uses the nominal constant width.
 """
-function k3b(e)
+function k3b(e, M=sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺))
     m = e2m(e)
-    M = sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺) # taken at the Dˣ⁺ pole
     p = cis(π / 4) * sqrt((m - (M + mD⁰)) * cis(-π / 2)) *
         sqrt(m + (M + mD⁰)) * sqrt(m - (M - mD⁰)) * sqrt(m + (M - mD⁰)) / (2 * m)  # branch cut down
     return p
