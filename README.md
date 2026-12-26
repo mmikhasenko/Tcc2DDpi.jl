@@ -137,18 +137,19 @@ To refresh the published notebooks and documentation, see the [local site build 
 
 ## Analysis scripts
 
-1. **Default analysis**
+See the [archive](scripts/archive/README.md) for historical matching, pole uncertainty scans,
+earlier expansion methods and the files used by the paper plots.
+
+1. **Nominal model and paper analyses**
 
    - [`S-000-model.jl`](scripts/S-000-model.jl) build the default model, cache the tables
    - [`S-001-computeasymptotics.jl`](scripts/S-001-computeasymptotics.jl) save ρInf
-   - [`S-002-effectiverange.jl`](scripts/S-002-effectiverange.jl) historical real-threshold matching and [range limits](results/nominal/effective_range.json)
-   - [`S-003-plotinverseamplitude.jl`](scripts/S-003-plotinverseamplitude.jl) matching plot for the inverse amplitude
+   - [`S-003-plotinverseamplitude.jl`](scripts/S-003-plotinverseamplitude.jl) inverse amplitude from [S-002](scripts/archive/S-002-effectiverange.jl)
    - [`S-004-plotwidthdependance.jl`](scripts/S-004-plotwidthdependance.jl) profile for different values Γ
    - [`S-005-DpDz_spectrum.jl`](scripts/S-005-DpDz_spectrum.jl) projection to D+D0
    - [`S-006-Dpi_spectrum.jl`](scripts/S-006-Dpi_spectrum.jl) projection to Dpi
-   - [`S-007-polesearch.jl`](scripts/S-007-polesearch.jl) subtraction-point scan and [published pole with uncertainty](results/nominal/pole_default.json)
    - [`S-008-polescang.jl`](scripts/S-008-polescang.jl) the width saturation curve
-   - [`S-009-plotcomplexplane.jl`](scripts/S-009-plotcomplexplane.jl) plot the complex plane for the paper
+   - [`S-009-plotcomplexplane.jl`](scripts/S-009-plotcomplexplane.jl) complex plane with the [S-007 pole scan](scripts/archive/S-007-polesearch.jl)
    - [`S-010-interference_matrix.jl`](scripts/S-010-interference_matrix.jl) contribution of the decay-chain interference
    - [`S-011-pimDpDp.jl`](scripts/S-011-pimDpDp.jl) why π⁻D⁺D⁺ is negligible
    - [`S-012-loopdiagrams.jl`](scripts/S-012-loopdiagrams.jl) plot loop diagrams for the supplemental material
@@ -177,16 +178,10 @@ To refresh the published notebooks and documentation, see the [local site build 
    - [`S-413-nominal-ere.jl`](scripts/S-413-nominal-ere.jl) nominal pole and complex-threshold expansion ([derivation](scripts/S-413-nominal-ere.md))
    - [`S-414-check-ere-grid.jl`](scripts/S-414-check-ere-grid.jl) interpolation check for the nominal expansion
 
-   - [`S-400-effectiverangecauchy.jl`](scripts/S-400-effectiverangecauchy.jl) compute the eff. range parameters for 5 models
-   - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compute compositeness from r/a, plot X and Z.
-   - [`S-402-effective_range_with_fit.jl`](scripts/S-402-effective_range_with_fit.jl) fit a⁻¹, r, and N parameters
+   - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/archive/S-400-effectiverangecauchy.jl)
    - [`S-403-effect-of-pion-exchange.jl`](scripts/S-403-effect-of-pion-exchange.jl) comparison of the (Dˣ⁺ + Dˣ⁺) model with the (one-Dˣ⁺) model.
-   - [`S-404-effective_range_cusps_in_R.jl`](scripts/S-404-effective_range_cusps_in_R.jl) effect of grid discrimination on the value of the eff. range
-   - [`S-405-validate-effrange-expansion.jl`](scripts/S-405-validate-effrange-expansion.jl) plot EFE over the amplitude (reuse S-400 output)
    - [`N-406-symbolic-r.jl`](notebooks/N-406-symbolic-r.jl) evaluate effective range symbolically for two-body coupled channels.
-   - [`S-407-fit-intervals.jl`](scripts/S-407-fit-intervals.jl) Fit model with OPE in different intervals
    - [`S-408-second-threshold.jl`](scripts/S-408-second-threshold.jl) Effective range for the second threshold
-   - [`S-409-higher-term-expansion.jl`](scripts/S-409-higher-term-expansion.jl) Higher-order expansion coefficients
 
 6. **Additional plots for talks**
 

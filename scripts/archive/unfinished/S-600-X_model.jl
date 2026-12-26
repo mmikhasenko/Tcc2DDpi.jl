@@ -1,6 +1,6 @@
 using Pkg
-Pkg.activate(joinpath(@__DIR__, "..", ".."))
-cd(joinpath(@__DIR__, "..", ".."))
+Pkg.activate(joinpath(@__DIR__, "..", "..", ".."))
+cd(joinpath(@__DIR__, "..", "..", ".."))
 # 
 using X2DDpi
 using Parameters

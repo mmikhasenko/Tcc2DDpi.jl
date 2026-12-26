@@ -6,7 +6,7 @@ The notebook requires the models to be defined: should be run after with S-400.
 """
 
 using Pkg
-cd(joinpath(@__DIR__, ".."))
+cd(joinpath(@__DIR__, "..", ".."))
 Pkg.activate(".")
 # 
 using X2DDpi

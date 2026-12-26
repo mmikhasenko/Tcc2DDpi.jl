@@ -27,7 +27,7 @@ $E_p=m_{\rm pole}-i\Gamma/2$ in `Epole_MeV`, relative to the **real**
 D⁰D*⁺ threshold. The pole lies beyond the triangle radius in $k$, so
 we search the full amplitude directly.
 
-[S-007](S-007-polesearch.jl) interpolates a scan in $\delta m$ to propagate
+[S-007](archive/S-007-polesearch.jl) interpolates a scan in $\delta m$ to propagate
 its uncertainty. The [published reference](../results/nominal/pole_default.json)
 uses the signed convention `Γ_pole` $=2\operatorname{Im} E_p$.
 The [regression test](../test/runtests.jl) compares both components with
@@ -107,7 +107,7 @@ r_{\rm even}=\frac{2\hbar c}{k_0^2}d_1.
 $$
 
 These are `a_fm`, `r_constant_fm` and `r_even_fm`. Quote the normalization
-when reporting a range. [S-002](S-002-effectiverange.jl) uses matching at
+when reporting a range. [S-002](archive/S-002-effectiverange.jl) uses matching at
 the real threshold and reports range limits from width constraints.
 
 ## Triangle and convergence checks

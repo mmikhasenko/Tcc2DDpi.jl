@@ -15,7 +15,7 @@ where both $R(s)$ and N(s) are polynomials.
 
 
 using Pkg
-cd(joinpath(@__DIR__, ".."))
+cd(joinpath(@__DIR__, "..", ".."))
 Pkg.activate(".")
 Pkg.instantiate()
 # 

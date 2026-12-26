@@ -1,5 +1,5 @@
 using Pkg
-cd(joinpath(@__DIR__, ".."))
+cd(joinpath(@__DIR__, "..", ".."))
 Pkg.activate(".")
 Pkg.instantiate()
 # 
