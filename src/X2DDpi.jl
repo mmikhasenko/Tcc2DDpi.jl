@@ -36,11 +36,13 @@ export tophysicsunits
 # 
 export k3b, kNR
 include("constants.jl")
+include("math.jl")
 
 # Reexport xDDPhaseSpace functionality
 export AbstractxDD, ρ_thr, ρ_tb, masses, interpolated, dispersive
 export πDD, branch_points, discontinuity, constructchannel, restoregrid
-export BW, BW_norm, BW_Swave, ZeroBW
+export BW, BW_norm, BW_Swave, ZeroBW, PWaveBW
+include("pwave.jl")
 export λ
 export Jᴵ, Jᴵᴵ
 

@@ -16,7 +16,7 @@ function nominal_inputs()
 end
 
 # Invert the relativistic k3b locally, with both square roots positive at zero width.
-energy(k) = m2e(sqrt(M^2 + k^2) + sqrt(mD⁰^2 + k^2))
+energy(k, mass=M) = m2e(sqrt(mass^2 + k^2) + sqrt(mD⁰^2 + k^2))
 
 # At the near Dalitz endpoint the two D⁰ momenta are parallel in the pion frame.
 # The two πD invariants are M² and its conjugate, from the interfering propagators.
@@ -28,21 +28,21 @@ end
 
 # D(k) = A(k²) - i k B(k²). The adjacent value is D_II - 2i Δρ.
 # R12 selects D*⁺D⁰. For π⁺D⁰D⁰ discontinuity includes both coincident pairs.
-function evenparts(model, δm, k)
-    e = energy(k)
+function evenparts(model, δm, k, mass)
+    e = energy(k, mass)
     imag(e) < 0 || error("circle reaches the real dispersion cut")
     m = e2m(e)
     Δρ = sum(discontinuity(c, m, :R12) for c in model.ik)
     A = denominator_II(model, e, δm) - im * Δρ
-    B = -Δρ / k3b(e) # k3b selects the same rim as denominator_II
+    B = -Δρ / k3b(e, mass) # k3b selects the same rim as denominator_II
     (; A, B)
 end
 
 # One turn in q² samples both signs of k. Midpoints avoid the downward cut.
 # Project A, B and the even effective-range function A/B on the same nodes.
-function expansion(model, δm, radius, n)
+function expansion(model, δm, radius, n, mass=M)
     q = [(radius / k₀) * cispi((j + 0.5) / n) for j in 0:n-1]
-    samples = evenparts.(Ref(model), δm, k₀ .* q)
+    samples = evenparts.(Ref(model), δm, k₀ .* q, mass)
     A, B = getproperty.(samples, :A), getproperty.(samples, :B)
     # Fourier projection gives the Taylor coefficient of q^(2j).
     project(f, j) = sum(f ./ q.^(2j)) / n
@@ -57,6 +57,14 @@ function expansion(model, δm, radius, n)
     # For B ~ log(1 - q²/z), b_j ~ const / (j z^j). Estimate k₀ √z in MeV.
     ratios = [1000k₀ * sqrt((j-1) * b[j] / (j * b[j+1])) for j in 2:8]
     (; N, coefficients, ere, ratios)
+end
+
+# Convert both normalizations of the effective range and the common scattering length.
+function scattering_parameters(p)
+    r_constant_fm = 2fm_times_mev * p.coefficients[3] / (1000k₀)^2
+    r_even_fm = 2fm_times_mev * p.ere[2] / (1000k₀)^2
+    a_fm = fm_times_mev / p.ere[1]
+    (; a_fm, r_constant_fm, r_even_fm)
 end
 
 # Compare the polynomial with the model on the chosen rim at an off-contour point.
@@ -96,9 +104,7 @@ function main()
     ktriangle_MeV = 1000k3b(Etriangle)
     p = expansion(model, δm, contour.radius, contour.n)
     @assert isapprox(p.coefficients[1], p.ere[1]; rtol=1e-6)
-    r_constant_fm = 2fm_times_mev * p.coefficients[3] / (1000k₀)^2
-    r_even_fm = 2fm_times_mev * p.ere[2] / (1000k₀)^2
-    a_fm = fm_times_mev / p.ere[1]
+    (; a_fm, r_constant_fm, r_even_fm) = scattering_parameters(p)
     @show Epole_MeV a_fm r_constant_fm r_even_fm
     @show Eᵦˣ⁺ Etriangle ktriangle_MeV abs(ktriangle_MeV)
     @show p.N p.coefficients p.ere p.ratios
