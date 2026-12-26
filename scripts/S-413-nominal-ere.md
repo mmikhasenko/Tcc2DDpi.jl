@@ -1,0 +1,117 @@
+# Expansion at the complex D⁰D*⁺ threshold
+
+Run `julia --project=. scripts/S-413-nominal-ere.jl` from the repository root. Add `--plot` to regenerate the figure.
+It reads the three stored grids in [model.json](../results/nominal/model.json)
+and the central subtraction point in [settings.json](../settings.json).
+[ere-kstar.json](../results/nominal/ere-kstar.json) contains the coefficients and checks.
+
+## One circle on two sheets
+
+Let $M=\sqrt{m_{D^{*+}}^2-i m_{D^{*+}}\Gamma_{D^{*+}}}$ and $m_D=m_{D^0}$.
+Use the local inverse of `k3b`,
+
+$$
+m(k)=\sqrt{M^2+k^2}+\sqrt{m_D^2+k^2},\qquad
+k^2=\frac{\lambda(m^2,M^2,m_D^2)}{4m^2}.
+$$
+
+Here $k=k_*$ and $E=m-m_D-m_{D^{*+}}$ in consistent units.
+At $k=0$, $E_b=M-m_{D^{*+}}$.
+A full circle $k(t)=R e^{2\pi i t}$, $0\le t\le1$, winds twice around
+$m_b=M+m_D$ in the mass plane. The first winding exchanges $k$ and $-k$,
+and the second closes the contour. The Taylor coefficients satisfy
+
+$$
+[k^n]D=\frac{1}{2\pi i}\oint_{|k|=R}\frac{D(k)}{k^{n+1}}\,dk.
+$$
+
+We pair points half a turn apart. For the sign $k_c$ returned
+by `k3b(E)`, the two inverse amplitudes are
+
+$$
+D(k_c)=D_{\rm II},\qquad D(-k_c)=D_{\rm II}-2i\Delta\rho.
+$$
+
+$\Delta\rho$ sums only the discontinuities at this threshold. The charged-pion
+channel contributes both coincident pairs and each other channel contributes R12.
+Thus
+
+$$
+D(k)=A(k^2)-ikB(k^2),\qquad
+A=D_{\rm II}-i\Delta\rho,\qquad B=-\Delta\rho/k_c .
+$$
+
+Both functions are locally even. Put $q=k/k_0$ and use the midpoint rule
+on a half-circle, with the other half supplied by the paired sheet.
+
+$$
+q_l=\frac{R}{k_0}\exp\left[\frac{i\pi(l+1/2)}{L}\right],\qquad
+[q^{2j}]F\simeq\frac1L\sum_{l=0}^{L-1}\frac{F(q_l)}{q_l^{2j}}.
+$$
+
+Apply this projection to $A$, $B$ and $A/B$. The JSON records the momentum
+scale, radius and node count. Keep the mass contour below the real axis.
+
+## Two normalizations
+
+For $N=B(0)$ the series $D/N=\sum_j c_j q^j$ can contain higher odd powers.
+Dividing by $B(k^2)$ instead gives $D/B=K(k^2)-ik$, where $K=A/B$ is even.
+In the package sign convention,
+
+$$
+a^{-1}=c_0=K(0),\qquad
+r_{\rm constant}=2c_2/k_0^2,\qquad
+r_{\rm even}=2K'(0).
+$$
+
+The derivative is with respect to $k^2$. Convert inverse momenta to lengths
+with $\hbar c$. The JSON arrays for $D/N$ and $K$ use ascending powers of
+$q$ and $q^2$, respectively.
+
+## Triangle and convergence checks
+
+In the pion rest frame the two D energies at the interfering poles are
+$u=(M^2-m_\pi^2-m_D^2)/(2m_\pi)$ and its conjugate. Parallel momenta give
+the near Dalitz endpoint
+
+$$
+s_\triangle=2\operatorname{Re} M^2-m_\pi^2+
+2(|u|^2-|u^2-m_D^2|).
+$$
+
+Evaluate $k_\triangle$ at $m=\sqrt{s_\triangle}$. Its modulus bounds the
+convergence radius. For $B=\sum b_j q^{2j}$ a logarithmic singularity
+predicts $b_j\sim C/(j z^j)$ with $z=(k_\triangle/k_0)^2$. Compare the
+kinematic location with
+
+$$
+k_0\sqrt{\frac{(j-1)b_{j-1}}{j b_j}}.
+$$
+
+Check for constant increments of the charged-pion discontinuity as the
+distance to the endpoint decreases by decades from below the real axis.
+Vary contour radius and node count at fixed grid and compare truncated
+series with direct evaluations on both sheets. The dashed line in the
+[error plot](../plots/nominal-ere.png) marks the triangle modulus.
+
+## Linear interpolation
+
+Linear interpolation formally adds terms proportional to
+$(E-E_j)\log(E_j-E)$ at grid knots $E_j$. They cancel in $B$. The grid
+check finds a negligible effect on the nominal inverse scattering length
+and effective range. Higher orders are more sensitive.
+
+Run `julia --project=. scripts/S-414-check-ere-grid.jl` to regenerate
+[ere-grid.json](../results/nominal/ere-grid.json). Subsample a common fine
+grid at fixed cutoff and contour. For each even coefficient, compare the
+successive differences and extrapolate the finest pair assuming quadratic
+interpolation error,
+
+$$
+\frac{|c(4h)-c(2h)|}{|c(2h)-c(h)|}\to4,\qquad
+\hat c(0)=\frac{4c(h)-c(2h)}{3}.
+$$
+
+Rows follow the listed spacings and columns follow the listed powers.
+The relative shift is $|\hat c(0)/c_{\rm stored}-1|$.
+The expansion retains the stored nominal grid without applying this correction.
