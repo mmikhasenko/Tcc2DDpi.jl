@@ -60,9 +60,27 @@ function relative_errors(model, δm, p, k)
     [abs(evalpoly(k / k₀, p.coefficients[1:j+1]) * p.N / (1000d) - 1) for j in (2, 4, 7)]
 end
 
+# A slope jump at a grid knot produces a logarithmic term in the dispersion integral.
+# The nominal JSON stores absolute masses in GeV. Combine coincident knots first.
+function nearest_kink(grids)
+    jumps = Dict{Float64, Float64}()
+    for grid in grids
+        m = Float64.(grid["knots"])
+        slopes = diff(Float64.(grid["coefs"])) ./ diff(m)
+        for (x, jump) in zip(m[2:end-1], diff(slopes))
+            jumps[x] = get(jumps, x, 0.0) + jump
+        end
+    end
+    x = argmin(m -> abs(k3b(m2e(m))), filter(m -> !iszero(jumps[m]), collect(keys(jumps))))
+    (; E_MeV=m2e(x), radius_MeV=1000abs(k3b(m2e(x))), slope_jump_per_GeV=jumps[x])
+end
+
 # Restore all three grids without fitting or resampling.
 function main()
-    model = Amplitude(Tuple(restoregrid.(readjson(joinpath(nominal, "model.json"))["ichannels"])))
+    grids = readjson(joinpath(nominal, "model.json"))["ichannels"]
+    model = Amplitude(Tuple(restoregrid.(grids)))
+    grid_kink = nearest_kink(grids)
+    @show grid_kink
     δm = parse(Float64, first(split(readjson(joinpath(root, "settings.json"))["fitresults"]["δm0"])))
     @assert all(c -> first(branch_points(c)) ≈ M + mD⁰, model.ik)
     Etriangle = triangle_energy()
@@ -85,6 +103,8 @@ function main()
     # A logarithm gives a constant increment per decade towards the endpoint.
     endpoint = [discontinuity(first(model.ik), e2m(Etriangle - im * 10.0^(-j))) for j in 2:6]
     @show diff(endpoint)
+    @assert isapprox(last(p.ratios), ktriangle_MeV; rtol=0.01)
+    @assert isapprox(diff(endpoint)[end-1], diff(endpoint)[end]; rtol=0.01)
     errors = map((5, 5im, -5, 10, 15, 20, 25)) do k
         errors = relative_errors(model, δm, p, k / 1000)
         @show k errors
@@ -92,7 +112,7 @@ function main()
         (; k_MeV=k, errors)
     end
     result = (; δm_MeV=δm, Ebranch_MeV=Eᵦˣ⁺, Etriangle_MeV=Etriangle,
-        ktriangle_MeV, k_scale_MeV=1000k₀, radius_MeV=8, n=64, p.N,
+        ktriangle_MeV, triangle_radius_MeV=abs(ktriangle_MeV), grid_kink, k_scale_MeV=1000k₀, radius_MeV=8, n=64, p.N,
         D_over_N_MeV=p.coefficients, A_over_B_MeV=p.ere, a_fm, r_constant_fm,
         r_even_fm, stability, triangle_estimates_MeV=p.ratios, endpoint,
         orders=[2, 4, 7], errors)

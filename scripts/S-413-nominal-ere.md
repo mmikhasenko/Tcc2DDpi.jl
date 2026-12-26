@@ -17,7 +17,15 @@ $$
 
 Here $k=k_*$ and $E=m-m_D-m_{D^{*+}}$ in consistent units.
 At $k=0$, $E_b=(0.000000433-0.041700i)$ MeV.
-One turn in $m$ interchanges $k$ and $-k$. For the sign $k_c$ returned
+A full circle $k(t)=R e^{2\pi i t}$, $0\le t\le1$, winds twice around
+$m_b=M+m_D$ in the mass plane. The first winding exchanges $k$ and $-k$,
+and the second closes the contour. The Taylor coefficients satisfy
+
+$$
+[k^n]D=\frac{1}{2\pi i}\oint_{|k|=R}\frac{D(k)}{k^{n+1}}\,dk.
+$$
+
+We pair points half a turn apart. For the sign $k_c$ returned
 by `k3b(E)`, the two inverse amplitudes are
 
 $$
@@ -85,10 +93,15 @@ Approaching $E_\triangle$ from below, the final two decade increments
 of the charged-pion discontinuity are about $-1.77\times10^{-5}i$.
 
 All extraction circles (7–8.5 MeV) stay below the real energy axis.
-The tabulated dispersion density is piecewise linear, so its knots can
-introduce closer numerical singularities near $|k|=9$ MeV. The triangle
-scale alone does not establish convergence of the interpolated model up
-to that radius. Varying radius and node count (32–96) changes the reported
+The stored dispersion density is piecewise linear. Its nearest nonzero
+slope jump is at $E_j=0.000590$ MeV, or $|k_j|=8.98275$ MeV. Integrating
+the term $\max(x-E_j,0)$ against the dispersion kernel generates
+a term proportional to $(E-E_j)\log(E_j-E)$. This gives a tighter upper
+bound for the full interpolated series. The common dispersion term cancels
+in $B$, so its coefficient ratios can still probe the triangle. Small
+finite-order errors outside the grid bound do not establish convergence.
+
+Varying radius and node count (32–96) changes the reported
 coefficients by less than 0.000004 MeV. This measures contour stability
 at fixed grid, excluding interpolation uncertainty.
 
