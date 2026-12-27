@@ -34,7 +34,9 @@ field `Γ_pole` equals $2\operatorname{Im} E_p$.
 ## One circle on two sheets
 
 Let $M=\sqrt{m_{D^{*+}}^2-i m_{D^{*+}}\Gamma_{D^{*+}}}$ and $m_D=m_{D^0}$.
-Use `M = Dx_pole_const_width` for this nominal calculation. The local inverse of `k3b(E, M)` is
+Read `M = charged_pole_mass(model)` from the D*⁺ lineshape and check that all
+channels share the same threshold. For the nominal model this equals
+`Dx_pole_const_width`. The local inverse of `k3b(E, M)` is
 
 $$
 m(k)=\sqrt{M^2+k^2}+\sqrt{m_D^2+k^2},\qquad

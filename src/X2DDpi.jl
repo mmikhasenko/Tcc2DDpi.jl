@@ -57,7 +57,7 @@ include("singlechannel.jl")
 include("serialization.jl")
 
 export Amplitude
-export pole_position
+export pole_position, charged_pole_mass
 export intensity
 export denominator_I, denominator_II
 export NonRelBW

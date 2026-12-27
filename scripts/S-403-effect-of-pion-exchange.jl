@@ -68,11 +68,15 @@ const model3 = let
     Amplitude((grid,))
 end
 
-function effrange(model; method)
-    effrangepars = # 12s
+# Center the energy contour on the charged pole of this model.
+function effrange(model; method=nothing)
+    M = charged_pole_mass(model)
+    Eb = m2e(M + mD⁰)
+    isnothing(method) && (method = ComplexBranchPointExpansion(CircularSum(abs(imag(Eb)) / 2, 50)))
+    effrangepars =
         effectiverangeexpansion(
-            Δe -> denominator_II(model, Eᵦˣ⁺ + Δe, δm0_val),
-            Δe -> k3b(Eᵦˣ⁺ + Δe, Dx_pole_const_width),
+            Δe -> denominator_II(model, Eb + Δe, δm0_val),
+            Δe -> k3b(Eb + Δe, M),
             method)
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -84,10 +88,8 @@ md"""
 The expansion coeffiecients are obtained using the cauchy integral around the branch point.
 """
 
-cauchysum = ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺)) / 2, 50))
-
-efe2 = effrange(model2; method=cauchysum)
-efe3 = effrange(model3; method=cauchysum)
+efe2 = effrange(model2)
+efe3 = effrange(model3)
 
 efe2.r_fm
 efe3.r_fm
@@ -100,9 +102,10 @@ real(efe2.r) + 1im * imag(efe2.r)
 
 let (model, efe) = (model2, efe2)
 
+    M = charged_pole_mass(model)
     invD(Δe) = denominator_II(model, Δe, δm0_val)
-    expansion(Δe) = ere(k3b(Δe, Dx_pole_const_width), efe)
-    minus_iNk(Δe) = ere(k3b(Δe, Dx_pole_const_width); a⁻¹=0, r=0, N=efe.N)
+    expansion(Δe) = ere(k3b(Δe, M), efe)
+    minus_iNk(Δe) = ere(k3b(Δe, M); a⁻¹=0, r=0, N=efe.N)
     # 
     plot(layout=grid(1, 2), size=(800, 350), title=["Real" "Imag"])
     # 
@@ -128,9 +131,10 @@ efe2_fit = effrange(model2; method=fitmethod)
 
 let (model, efe) = (model2, efe2_fit)
 
+    M = charged_pole_mass(model)
     invD(Δe) = denominator_II(model, Δe, δm0_val)
-    expansion(Δe) = ere(k3b(Δe, Dx_pole_const_width), efe)
-    minus_iNk(Δe) = ere(k3b(Δe, Dx_pole_const_width); a⁻¹=0, r=0, N=efe.N)
+    expansion(Δe) = ere(k3b(Δe, M), efe)
+    minus_iNk(Δe) = ere(k3b(Δe, M); a⁻¹=0, r=0, N=efe.N)
     # 
     plot(layout=grid(1, 2), size=(800, 350), title=["Real" "Imag"])
     # 

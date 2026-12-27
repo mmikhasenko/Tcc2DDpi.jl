@@ -76,6 +76,8 @@ end
 
 
 function effective_range_scan(model, settings)
+    M = charged_pole_mass(model)
+    Eb = m2e(M + mD⁰)
     @unpack ϵ0 = settings
     @unpack ϵf_grid = settings
     @unpack circular_sum_n = settings
@@ -87,8 +89,8 @@ function effective_range_scan(model, settings)
         circle_r = ϵf * ϵ0
         effrangepars =
             effectiverangeexpansion(
-                Δe -> denominator_II(model, Eᵦˣ⁺ + Δe, model_δm0),
-                Δe -> k3b(Eᵦˣ⁺ + Δe, Dx_pole_const_width),
+                Δe -> denominator_II(model, Eb + Δe, model_δm0),
+                Δe -> k3b(Eb + Δe, M),
                 method(circle_r))
         efe = (; tophysicsunits(effrangepars)..., effrangepars..., ϵf, circle_r)
         efe

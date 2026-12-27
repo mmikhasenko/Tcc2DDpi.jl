@@ -33,9 +33,8 @@ end
 
 # Expand only channels that share a single charged D* pole.
 function observables(model, δm)
-    mass = sqrt(pole_position(first(model.ik).channel.R12))
+    mass = charged_pole_mass(model)
     branch = mass + mD⁰
-    @assert all(c -> abs(first(branch_points(c)) - branch) < 8eps(abs(branch)), model.ik)
     # Resolve shifts smaller than the nominal minimizer tolerance.
     Epole_MeV = secant(δm-0.02im, δm-0.03im; xtol=1e-9, ftol=1e-12) do e
         denominator_II(model, e, δm)

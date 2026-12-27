@@ -93,20 +93,20 @@ end
 
 # Locate the pole directly and expand the same amplitude at the complex threshold.
 function main()
-    M = Dx_pole_const_width
     (; grids, model, δm) = nominal_inputs()
+    M = charged_pole_mass(model)
+    Ebranch_MeV = m2e(M + mD⁰)
     pole = pole_position(model, δm)
     Epole_MeV = complex(pole.m_pole, pole.half_Γ_pole)
     @assert imag(Epole_MeV) < 0 && pole.invD < 1e-6
     grid_kink = nearest_kink(grids, M)
-    @assert all(c -> first(branch_points(c)) ≈ M + mD⁰, model.ik)
     Etriangle = triangle_energy(M)
     ktriangle_MeV = 1000k3b(Etriangle, M)
     p = expansion(model, δm, contour.radius, contour.n, M)
     @assert isapprox(p.coefficients[1], p.ere[1]; rtol=1e-6)
     (; a_fm, r_constant_fm, r_even_fm) = scattering_parameters(p)
     @show Epole_MeV a_fm r_constant_fm r_even_fm
-    @show Eᵦˣ⁺ Etriangle ktriangle_MeV abs(ktriangle_MeV)
+    @show Ebranch_MeV Etriangle ktriangle_MeV abs(ktriangle_MeV)
     @show p.N p.coefficients p.ere p.ratios
 
     # Vary radius and discretization separately, then together.
@@ -129,14 +129,14 @@ function main()
         (; k_MeV=k, errors)
     end
     result = (; δm_MeV=δm, Epole_MeV, a_fm, r_constant_fm, r_even_fm,
-        Ebranch_MeV=Eᵦˣ⁺, Etriangle_MeV=Etriangle,
+        Ebranch_MeV, Etriangle_MeV=Etriangle,
         ktriangle_MeV, triangle_radius_MeV=abs(ktriangle_MeV), grid_kink,
         k_scale_MeV=1000k₀, radius_MeV=1000contour.radius, contour.n, p.N,
         D_over_N_MeV=p.coefficients, A_over_B_MeV=p.ere,
         stability, triangle_estimates_MeV=p.ratios, endpoint,
         orders=[2, 4, 7], errors)
     writejson(joinpath(nominal, "ere-kstar.json"), result)
-    return model, δm, p
+    return model, δm, p, M
 end
 
 # Scan real momenta with both signs and mark the modulus of the triangle momentum.
@@ -155,9 +155,9 @@ function plot_errors(model, δm, p, M)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    model, δm, p = main()
+    model, δm, p, M = main()
     if "--plot" in ARGS
         using Plots
-        plot_errors(model, δm, p, Dx_pole_const_width)
+        plot_errors(model, δm, p, M)
     end
 end
