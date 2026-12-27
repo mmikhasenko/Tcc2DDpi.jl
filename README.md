@@ -52,7 +52,7 @@ dispersion and discontinuity from [xDDPhaseSpace.jl](https://github.com/mmikhase
 | `dispersive(ichannel, m)` | Absolute real or complex mass in GeV |
 | `denominator_I/II(amp, e, δm)` | Offsets from D⁰D*⁺ threshold in MeV |
 | `pole_position(amp, δm)` | Input and returned pole offsets in MeV |
-| `k3b(e)`, `kNR(e)` | Energy offset in MeV; momentum in GeV |
+| `k3b(e, M)`, `kNR(e)` | Energy offset in MeV and momentum in GeV. Pass the complex D*⁺ mass in GeV as `M`, e.g. `k3b(e, Dx_pole_const_width)`. |
 | Dalitz integration and projection arguments `s`, `σᵢ` | Squared masses in GeV² |
 
 For ordinary numbers, `e2m(e) = mD⁰ + mDˣ⁺ + e/1000` and `m2e` is its

@@ -12,10 +12,10 @@ end
 
 (; model, δm) = nominal_inputs()
 fine = map(c -> interpolated(c.channel, c.cutoff; mstep=1.5e-6), model.ik)
-stored = expansion(model, δm, contour.radius, contour.n).coefficients
+stored = expansion(model, δm, contour.radius, contour.n, Dx_pole_const_width).coefficients
 rows = map((8, 4, 2, 1)) do stride
     grids = map(c -> coarsen(c, stride), fine)
-    c = expansion(Amplitude(grids), δm, contour.radius, contour.n).coefficients
+    c = expansion(Amplitude(grids), δm, contour.radius, contour.n, Dx_pole_const_width).coefficients
     @assert c[2:2:end] ≈ stored[2:2:end]
     c[1:2:end]
 end

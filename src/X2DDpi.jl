@@ -24,7 +24,7 @@ export mDˣ⁺, ΓDˣ⁺
 export mDˣ⁰, ΓDˣ⁰
 export thr_D⁰Dˣ⁺
 # 
-export μDˣ⁺D⁰, Eᵦˣ⁺
+export μDˣ⁺D⁰, Eᵦˣ⁺, Dx_pole_const_width
 # 
 export e2m, m2e
 export WithThrE

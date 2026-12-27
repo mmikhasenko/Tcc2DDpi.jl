@@ -72,7 +72,7 @@ function effrange(model; method)
     effrangepars = # 12s
         effectiverangeexpansion(
             Δe -> denominator_II(model, Eᵦˣ⁺ + Δe, δm0_val),
-            Δe -> k3b(Eᵦˣ⁺ + Δe),
+            Δe -> k3b(Eᵦˣ⁺ + Δe, Dx_pole_const_width),
             method)
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -101,8 +101,8 @@ real(efe2.r) + 1im * imag(efe2.r)
 let (model, efe) = (model2, efe2)
 
     invD(Δe) = denominator_II(model, Δe, δm0_val)
-    expansion(Δe) = ere(k3b(Δe), efe)
-    minus_iNk(Δe) = ere(k3b(Δe); a⁻¹=0, r=0, N=efe.N)
+    expansion(Δe) = ere(k3b(Δe, Dx_pole_const_width), efe)
+    minus_iNk(Δe) = ere(k3b(Δe, Dx_pole_const_width); a⁻¹=0, r=0, N=efe.N)
     # 
     plot(layout=grid(1, 2), size=(800, 350), title=["Real" "Imag"])
     # 
@@ -129,8 +129,8 @@ efe2_fit = effrange(model2; method=fitmethod)
 let (model, efe) = (model2, efe2_fit)
 
     invD(Δe) = denominator_II(model, Δe, δm0_val)
-    expansion(Δe) = ere(k3b(Δe), efe)
-    minus_iNk(Δe) = ere(k3b(Δe); a⁻¹=0, r=0, N=efe.N)
+    expansion(Δe) = ere(k3b(Δe, Dx_pole_const_width), efe)
+    minus_iNk(Δe) = ere(k3b(Δe, Dx_pole_const_width); a⁻¹=0, r=0, N=efe.N)
     # 
     plot(layout=grid(1, 2), size=(800, 350), title=["Real" "Imag"])
     # 

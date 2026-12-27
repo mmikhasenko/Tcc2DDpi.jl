@@ -29,7 +29,7 @@ end
 function parameters(model, δm)
     method = ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺)) / 20, 150))
     p = effectiverangeexpansion(x -> denominator_II(model, Eᵦˣ⁺ + x, δm),
-        x -> k3b(Eᵦˣ⁺ + x), method)
+        x -> k3b(Eᵦˣ⁺ + x, Dx_pole_const_width), method)
     (; p..., tophysicsunits(p)...)
 end
 
