@@ -18,9 +18,12 @@ const thr_D⁰Dˣ⁺ = mD⁰ + mDˣ⁺
 e2m(e) = (mD⁰ + mDˣ⁺) + e * 1e-3
 m2e(m) = (m - mD⁰ - mDˣ⁺) * 1e3
 
+"""Complex D*⁺ pole mass in GeV for the nominal constant-width Breit–Wigner."""
+const Dx_pole_const_width = sqrt(mDˣ⁺^2 - im * mDˣ⁺ * ΓDˣ⁺)
+
 # NR quantities
 const μDˣ⁺D⁰ = mDˣ⁺ * mD⁰ / (mDˣ⁺ + mD⁰)
-const Eᵦˣ⁺ = m2e(sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺) + mD⁰)
+const Eᵦˣ⁺ = m2e(Dx_pole_const_width + mD⁰)
 
 # Δllh = Δ² / 2σ²
 const ΔNLL_90CL = 1.352 # 90% → Δ=1.644σ; 
@@ -39,13 +42,14 @@ end
 
 
 """
-    k3b(e)
+    k3b(e, M)
 
-Full relativistic expression for Dˣ⁺D⁰ break-up momentum
+Relativistic Dˣ⁺D⁰ momentum in GeV for a complex D* pole mass `M` in GeV.
+Pass `Dx_pole_const_width` for the nominal model or `sqrt(pole_position(r))`
+for a running-width propagator `r`. The energy offset `e` is in MeV.
 """
-function k3b(e)
+function k3b(e, M)
     m = e2m(e)
-    M = sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺) # taken at the Dˣ⁺ pole
     p = cis(π / 4) * sqrt((m - (M + mD⁰)) * cis(-π / 2)) *
         sqrt(m + (M + mD⁰)) * sqrt(m - (M - mD⁰)) * sqrt(m + (M - mD⁰)) / (2 * m)  # branch cut down
     return p

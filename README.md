@@ -52,7 +52,8 @@ dispersion and discontinuity from [xDDPhaseSpace.jl](https://github.com/mmikhase
 | `dispersive(ichannel, m)` | Absolute real or complex mass in GeV |
 | `denominator_I/II(amp, e, δm)` | Offsets from D⁰D*⁺ threshold in MeV |
 | `pole_position(amp, δm)` | Input and returned pole offsets in MeV |
-| `k3b(e)`, `kNR(e)` | Energy offset in MeV; momentum in GeV |
+| `charged_pole_mass(model)` | Complex D*⁺ mass in GeV from the lineshape, with a common threshold check |
+| `k3b(e, M)`, `kNR(e)` | Energy offset in MeV and momentum in GeV. Use `M = charged_pole_mass(model)` or `Dx_pole_const_width` for standalone constant-width calculations. |
 | Dalitz integration and projection arguments `s`, `σᵢ` | Squared masses in GeV² |
 
 For ordinary numbers, `e2m(e) = mD⁰ + mDˣ⁺ + e/1000` and `m2e` is its
@@ -158,6 +159,7 @@ Run individual calculations with `julia --project=. scripts/<filename>.jl`.
 
    - [`S-413-nominal-ere.jl`](scripts/S-413-nominal-ere.jl) nominal pole and complex-threshold expansion ([derivation](scripts/S-413-nominal-ere.md))
    - [`S-414-check-ere-grid.jl`](scripts/S-414-check-ere-grid.jl) interpolation check for the nominal expansion
+   - [S-415](scripts/S-415-dstar-width.jl) compare nominal widths with P-wave DDπ and pole-matched γDD ([sheet conventions](scripts/S-415-dstar-width.md), [results](results/nominal/dstar-width-ddpi.json))
 
    - [S-400](scripts/S-400-effectiverangecauchy.jl) compare five models on a fixed energy contour ([table](results/nominal/effective-range-table.json))
    - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/S-400-effectiverangecauchy.jl)

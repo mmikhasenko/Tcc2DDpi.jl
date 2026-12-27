@@ -34,7 +34,9 @@ field `Γ_pole` equals $2\operatorname{Im} E_p$.
 ## One circle on two sheets
 
 Let $M=\sqrt{m_{D^{*+}}^2-i m_{D^{*+}}\Gamma_{D^{*+}}}$ and $m_D=m_{D^0}$.
-Use the local inverse of `k3b`,
+Read `M = charged_pole_mass(model)` from the D*⁺ lineshape and check that all
+channels share the same threshold. For the nominal model this equals
+`Dx_pole_const_width`. The local inverse of `k3b(E, M)` is
 
 $$
 m(k)=\sqrt{M^2+k^2}+\sqrt{m_D^2+k^2},\qquad
@@ -52,7 +54,7 @@ $$
 $$
 
 We pair points half a turn apart. For the sign $k_c$ returned
-by `k3b(E)`, the two inverse amplitudes are
+by `k3b(E, M)`, the two inverse amplitudes are
 
 $$
 D(k_c)=D_{\rm II},\qquad D(-k_c)=D_{\rm II}-2i\Delta\rho.

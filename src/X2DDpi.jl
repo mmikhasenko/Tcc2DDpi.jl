@@ -24,7 +24,7 @@ export mDˣ⁺, ΓDˣ⁺
 export mDˣ⁰, ΓDˣ⁰
 export thr_D⁰Dˣ⁺
 # 
-export μDˣ⁺D⁰, Eᵦˣ⁺
+export μDˣ⁺D⁰, Eᵦˣ⁺, Dx_pole_const_width
 # 
 export e2m, m2e
 export WithThrE
@@ -36,11 +36,13 @@ export tophysicsunits
 # 
 export k3b, kNR
 include("constants.jl")
+include("math.jl")
 
 # Reexport xDDPhaseSpace functionality
 export AbstractxDD, ρ_thr, ρ_tb, masses, interpolated, dispersive
 export πDD, branch_points, discontinuity, constructchannel, restoregrid
-export BW, BW_norm, BW_Swave, ZeroBW
+export BW, BW_norm, BW_Swave, ZeroBW, PWaveBW
+include("pwave.jl")
 export λ
 export Jᴵ, Jᴵᴵ
 
@@ -55,7 +57,7 @@ include("singlechannel.jl")
 include("serialization.jl")
 
 export Amplitude
-export pole_position
+export pole_position, charged_pole_mass
 export intensity
 export denominator_I, denominator_II
 export NonRelBW

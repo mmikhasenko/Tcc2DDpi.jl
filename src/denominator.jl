@@ -5,6 +5,35 @@ end
 
 Amplitude(ik) = Amplitude(ik, zero)
 
+# Select the charged isobar in each channel convention.
+charged_isobar(c::DˣD) = c.R
+charged_isobar(c::Union{πDD,γDD}) = c.R12
+
+"""
+    charged_pole_mass(model::Amplitude)
+    charged_pole_mass(channel::Union{πDD,γDD,DˣD})
+
+Complex D*⁺ pole mass in GeV for the D*⁺D⁰ expansion. The Tcc channels
+place D*⁺ in R12 (R for the single-isobar model). Require a common
+threshold before using a single momentum for the sum.
+"""
+function charged_pole_mass(c::Union{πDD,γDD,DˣD})
+    z = pole_position(charged_isobar(c))
+    !isnothing(z) && c.ms.m3 == mD⁰ ||
+        throw(ArgumentError("expected an active D*⁺ with a D⁰ spectator"))
+    sqrt(z)
+end
+
+charged_pole_mass(model::Amplitude{<:interpolated}) = charged_pole_mass(model.ik.channel)
+
+function charged_pole_mass(model::Amplitude{<:Tuple})
+    poles = map(grid -> charged_pole_mass(grid.channel), model.ik)
+    M = first(poles)
+    all(p -> abs(p - M) < 8eps(abs(M)), poles) ||
+        throw(ArgumentError("the channels must share a D*⁺D⁰ branch point"))
+    M
+end
+
 """
     denominator_I(a::Amplitude, e, δm)
 

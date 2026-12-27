@@ -7,7 +7,7 @@ using Parameters
 @testset "Break up momentum of Dˣ⁺D⁰" begin
 
     @test kNR(Eᵦˣ⁺) + 1 ≈ 1.0 + 0.0im
-    @test k3b(Eᵦˣ⁺) + 1 ≈ 1.0 + 0.0im
+    @test k3b(Eᵦˣ⁺, Dx_pole_const_width) + 1 ≈ 1.0 + 0.0im
 
     @test let
         a, b = kNR.((Eᵦˣ⁺ - 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6)
@@ -18,11 +18,11 @@ using Parameters
         abs(1 - b / a) < 1e-4
     end
     @test let
-        a, b = k3b.((Eᵦˣ⁺ - 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6)
+        a, b = k3b.((Eᵦˣ⁺ - 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6, Dx_pole_const_width)
         abs(1 - b / a) > 1.0
     end
     @test let
-        a, b = k3b.((Eᵦˣ⁺ + 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6)
+        a, b = k3b.((Eᵦˣ⁺ + 1e3im * ΓDˣ⁺ / 4) .+ [-1, 1] .* 1e-6, Dx_pole_const_width)
         abs(1 - b / a) < 1e-4
     end
 end
@@ -62,11 +62,11 @@ circleintegral(x -> x^2, 2.0, 0.1, 1000)
     a⁻¹ = 1 / (a₀_fm / (1e-3 * fm_times_mev))
     r = r₀_fm / (1e-3 * fm_times_mev)
     #
-    k = k3b
+    k(e) = k3b(e, Dx_pole_const_width)
     D(e) = a⁻¹ + r / 2 * k(e)^2 - 1im * k(e)
     #
     # expansion is at 
-    Eᵦ = m2e(sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺) + mD⁰)
+    Eᵦ = Eᵦˣ⁺
     # 
     effrangepars =
         effectiverangeexpansion(
