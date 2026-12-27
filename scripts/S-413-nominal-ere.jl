@@ -37,25 +37,28 @@ function evenparts(model, δm, k, mass)
     (; A, B)
 end
 
-# One turn in q² samples both signs of k. Midpoints avoid the downward cut.
+# Midpoints for one turn in q² avoid the downward cut.
+nodes(radius, n) = [(radius / k₀) * cispi((j + 0.5) / n) for j in 0:n-1]
+
+# Fourier projection gives the Taylor coefficient of q^(2j).
+project(q, f, j) = sum(f ./ q.^(2j)) / length(q)
+
 # Project A, B and the even effective-range function A/B on the same nodes.
 function expansion(model, δm, radius, n, mass)
-    q = [(radius / k₀) * cispi((j + 0.5) / n) for j in 0:n-1]
+    q = nodes(radius, n)
     samples = evenparts.(Ref(model), δm, k₀ .* q, mass)
     A, B = getproperty.(samples, :A), getproperty.(samples, :B)
-    # Fourier projection gives the Taylor coefficient of q^(2j).
-    project(f, j) = sum(f ./ q.^(2j)) / n
-    b = [project(B, j) for j in 0:8]
+    b = [project(q, B, j) for j in 0:8]
     N = b[1]
     # D/N and A/B in MeV, coefficients in ascending powers of q and q² respectively.
     coefficients = ComplexF64[]
     for j in 0:3
-        push!(coefficients, 1000 * project(A, j) / N, -im * 1000k₀ * b[j+1] / N)
+        push!(coefficients, 1000 * project(q, A, j) / N, -im * 1000k₀ * b[j+1] / N)
     end
-    ere = [1000 * project(A ./ B, j) for j in 0:3]
+    ere = [1000 * project(q, A ./ B, j) for j in 0:3]
     # For B ~ log(1 - q²/z), b_j ~ const / (j z^j). Estimate k₀ √z in MeV.
     ratios = [1000k₀ * sqrt((j-1) * b[j] / (j * b[j+1])) for j in 2:8]
-    (; N, coefficients, ere, ratios)
+    (; N, b, coefficients, ere, ratios)
 end
 
 # Convert both normalizations of the effective range and the common scattering length.
