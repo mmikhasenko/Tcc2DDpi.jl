@@ -27,9 +27,11 @@ end
 
 # Keep the original table convention a_fm = ℏc / Re(a⁻¹) for the comparison.
 function parameters(model, δm)
-    method = ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺)) / 20, 150))
-    p = effectiverangeexpansion(x -> denominator_II(model, Eᵦˣ⁺ + x, δm),
-        x -> k3b(Eᵦˣ⁺ + x, Dx_pole_const_width), method)
+    M = charged_pole_mass(model)
+    Eb = m2e(M + mD⁰)
+    method = ComplexBranchPointExpansion(CircularSum(abs(imag(Eb)) / 20, 150))
+    p = effectiverangeexpansion(x -> denominator_II(model, Eb + x, δm),
+        x -> k3b(Eb + x, M), method)
     (; p..., tophysicsunits(p)...)
 end
 

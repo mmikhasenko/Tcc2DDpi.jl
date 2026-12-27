@@ -11,11 +11,12 @@ function coarsen(c, stride)
 end
 
 (; model, δm) = nominal_inputs()
+M = charged_pole_mass(model)
 fine = map(c -> interpolated(c.channel, c.cutoff; mstep=1.5e-6), model.ik)
-stored = expansion(model, δm, contour.radius, contour.n, Dx_pole_const_width).coefficients
+stored = expansion(model, δm, contour.radius, contour.n, M).coefficients
 rows = map((8, 4, 2, 1)) do stride
     grids = map(c -> coarsen(c, stride), fine)
-    c = expansion(Amplitude(grids), δm, contour.radius, contour.n, Dx_pole_const_width).coefficients
+    c = expansion(Amplitude(grids), δm, contour.radius, contour.n, M).coefficients
     @assert c[2:2:end] ≈ stored[2:2:end]
     c[1:2:end]
 end

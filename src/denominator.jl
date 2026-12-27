@@ -6,6 +6,28 @@ end
 Amplitude(ik) = Amplitude(ik, zero)
 
 """
+    charged_pole_mass(model::Amplitude)
+
+Complex D*⁺ pole mass in GeV for the D*⁺D⁰ expansion. The Tcc channels
+place D*⁺ in R12 (R for the single-isobar model). Require a common
+threshold before using a single momentum for the sum.
+"""
+function charged_pole_mass(model::Amplitude)
+    grids = model.ik isa Tuple ? model.ik : (model.ik,)
+    poles = map(grids) do grid
+        c = grid.channel
+        z = pole_position(c isa DˣD ? c.R : c.R12)
+        !isnothing(z) && c.ms.m3 == mD⁰ ||
+            throw(ArgumentError("expected an active D*⁺ with a D⁰ spectator"))
+        sqrt(z)
+    end
+    M = first(poles)
+    all(p -> abs(p - M) < 8eps(abs(M)), poles) ||
+        throw(ArgumentError("the channels must share a D*⁺D⁰ branch point"))
+    M
+end
+
+"""
     denominator_I(a::Amplitude, e, δm)
 
 First-sheet inverse amplitude. `e` and the subtraction point `δm` are MeV
