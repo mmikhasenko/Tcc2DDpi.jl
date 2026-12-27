@@ -17,7 +17,7 @@ offsets = range(-0.01, 0.0251; length=60)
 panels = map(eachindex(table["modelnames"])) do i
     E = Eᵦˣ⁺ .+ offsets
     D = denominator_II.(Ref(models[i]), E, δm)
-    fit = ere.(k3b.(E), Ref(approximation(table, i)))
+    fit = ere.(k3b.(E, Dx_pole_const_width), Ref(approximation(table, i)))
     plot(offsets, real.([D fit]); title=table["modelnames"][i], xlabel="E − Eb (MeV)",
         label=["Model" "ERE"], linestyle=[:solid :dash], legend=i == 1, lw=2)
 end
@@ -29,7 +29,7 @@ matching = readjson(joinpath(nominal, "effective_range.json"))["effective_range_
 scale = matching["w_matching"] * matching["rho_inf"]
 E = range(-1, 3; length=401)
 D = denominator_II.(Ref(models.model0), E, δm) ./ scale
-fit = ere.(k3b.(E), Ref(approximation(table, 1))) ./ scale
+fit = ere.(k3b.(E, Dx_pole_const_width), Ref(approximation(table, 1))) ./ scale
 fig = plot(E, [real.(D) real.(fit) imag.(D) imag.(fit)];
     xlabel="E (MeV)", ylabel="Normalized inverse amplitude (GeV)",
     label=["Re model" "Re ERE" "Im model" "Im ERE"],

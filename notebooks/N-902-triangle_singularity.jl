@@ -44,7 +44,7 @@ begin
     const E_Tcc = -0.36 - 0.048im / 2
     # 
     const mth = mDˣ⁺ + mD⁰
-    const mcth = sqrt(mDˣ⁺^2 - 1im * mDˣ⁺ * ΓDˣ⁺) + mD⁰
+    const mcth = Dx_pole_const_width + mD⁰
 end;
 
 

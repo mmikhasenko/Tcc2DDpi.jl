@@ -88,7 +88,7 @@ function effective_range_scan(model, settings)
         effrangepars =
             effectiverangeexpansion(
                 Δe -> denominator_II(model, Eᵦˣ⁺ + Δe, model_δm0),
-                Δe -> k3b(Eᵦˣ⁺ + Δe),
+                Δe -> k3b(Eᵦˣ⁺ + Δe, Dx_pole_const_width),
                 method(circle_r))
         efe = (; tophysicsunits(effrangepars)..., effrangepars..., ϵf, circle_r)
         efe

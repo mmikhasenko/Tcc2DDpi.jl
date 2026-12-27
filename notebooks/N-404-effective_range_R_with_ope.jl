@@ -88,7 +88,7 @@ ERE = let
     effrangepars = # 12s
         effectiverangeexpansion(
             Δe->denominator_II(model, Eᵦˣ⁺+Δe, δm0_val),
-            Δe->k3b(Eᵦˣ⁺+Δe),
+            Δe->k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width),
             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺))/10, 150)))
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -99,7 +99,7 @@ ERE_course = let
     effrangepars = # 12s
         effectiverangeexpansion(
             Δe->denominator_II(model_course, Eᵦˣ⁺+Δe, δm0_val),
-            Δe->k3b(Eᵦˣ⁺+Δe),
+            Δe->k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width),
             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺))/10, 150)))
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -108,34 +108,34 @@ end
 # ╔═╡ 01b6fb58-8f80-4adc-b5df-85baa2e63911
 let elim = (-0.5, 0.5)
 	D1(Δe) = denominator_II(model, Δe+Eᵦˣ⁺, δm0_val)
-	minus_Nik1(Δe) = ere(k3b(Δe+Eᵦˣ⁺); a⁻¹=0, r=0, N=ERE.N)
+	minus_Nik1(Δe) = ere(k3b(Δe+Eᵦˣ⁺, Dx_pole_const_width); a⁻¹=0, r=0, N=ERE.N)
 	R1(Δe) = D1(Δe) - minus_Nik1(Δe)
 	# 
     plot(size=(700,300), title=["Real" "Imag"], yticks=false,
         plot(real ∘ R1, elim..., lab="Model"),
         plot(imag ∘ R1,elim..., lab="Model"))
     #
-	ERE1(Δe) = ere(k3b(Δe+Eᵦˣ⁺), ERE)
+	ERE1(Δe) = ere(k3b(Δe+Eᵦˣ⁺, Dx_pole_const_width), ERE)
 	RERE1(Δe) = ERE1(Δe) - minus_Nik1(Δe)
 	# 
     plot!(sp=1, real ∘ RERE1, elim..., lab="Eff.Range", leg=:topright)
     plot!(sp=2, imag ∘ RERE1, elim..., lab="", leg=:topleft)
     #
 	D2(Δe) = denominator_II(model_course, Δe+Eᵦˣ⁺, δm0_val)
-	minus_Nik2(Δe) = ere(k3b(Δe+Eᵦˣ⁺); a⁻¹=0, r=0, N=ERE_course.N)
+	minus_Nik2(Δe) = ere(k3b(Δe+Eᵦˣ⁺, Dx_pole_const_width); a⁻¹=0, r=0, N=ERE_course.N)
 	R2(Δe) = D2(Δe) - minus_Nik2(Δe)
 	# 
 	plot!(sp=1, real ∘ R2, elim..., lab="", c=1, ls=:dash)
     plot!(sp=2, imag ∘ R2, elim..., lab="Model(course grid)", c=1, ls=:dash)
     #
-	ERE2(Δe) = ere(k3b(Δe+Eᵦˣ⁺), ERE_course)
+	ERE2(Δe) = ere(k3b(Δe+Eᵦˣ⁺, Dx_pole_const_width), ERE_course)
 	RERE2(Δe) = ERE2(Δe) - minus_Nik2(Δe)
 	# 
     plot!(sp=1, real ∘ RERE2, elim..., lab="", c=2, ls=:dash)
     plot!(sp=2, imag ∘ RERE2, elim..., lab="", c=2, ls=:dash)
 	# 
-    scatter!(sp=1, [0], [real(ere(k3b(Eᵦˣ⁺), ERE))], lab="", m=(:red,3))
-    scatter!(sp=2, [0], [imag(ere(k3b(Eᵦˣ⁺), ERE))], lab="", m=(:red,3))
+    scatter!(sp=1, [0], [real(ere(k3b(Eᵦˣ⁺, Dx_pole_const_width), ERE))], lab="", m=(:red,3))
+    scatter!(sp=2, [0], [imag(ere(k3b(Eᵦˣ⁺, Dx_pole_const_width), ERE))], lab="", m=(:red,3))
 end
 
 # ╔═╡ Cell order:

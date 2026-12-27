@@ -31,7 +31,7 @@ let
     @time effrangepars = # 12s
         effectiverangeexpansion(
             Δe->denominator_II(A₀_DˣD, Eᵦˣ⁺+Δe, δm0_val),
-            Δe->k3b(Eᵦˣ⁺+Δe),
+            Δe->k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width),
             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺))/20, 50)))
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -70,7 +70,7 @@ let
     @time effrangepars = # 12s
         effectiverangeexpansion(
             Δe->denominator_II(A₀_πDD, Eᵦˣ⁺+Δe, δm0_val),
-            Δe->k3b(Eᵦˣ⁺+Δe),
+            Δe->k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width),
             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺))/20, 150)))
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)
@@ -89,7 +89,7 @@ let
     Δev = range(-0.1, 0.1, length=100)
     calv1 = [denominator_II(A₀_πDD, Eᵦˣ⁺+Δe, δm0_val) for Δe in Δev]
     calv2 = [denominator_II(A₀_DˣD, Eᵦˣ⁺+Δe, δm0_val) for Δe in Δev]
-    calv3 = [-1im*k3b(Eᵦˣ⁺+Δe) for Δe in Δev]
+    calv3 = [-1im*k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width) for Δe in Δev]
     # 
     calv1, calv2, calv3 = imag.(calv1), imag.(calv2), imag.(calv3)
     # 
@@ -123,7 +123,7 @@ let
     @time effrangepars = # 12s
         effectiverangeexpansion(
             Δe->denominator_II(A₀_full, Eᵦˣ⁺+Δe, δm0_val),
-            Δe->k3b(Eᵦˣ⁺+Δe),
+            Δe->k3b(Eᵦˣ⁺+Δe, Dx_pole_const_width),
             ComplexBranchPointExpansion(CircularSum(abs(imag(Eᵦˣ⁺))/20, 50)))
     # 
     (; tophysicsunits(effrangepars)..., effrangepars...)

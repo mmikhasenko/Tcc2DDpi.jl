@@ -9,7 +9,7 @@ const intervals = [(-0.1, 0.1), (-1.0, 1.0), (0.5, 1.0), (-0.5, -0.2)]
 # D = N/a - iNk + Nr k²/2 is linear in (N/a, N, Nr).
 function fit_interval(D, bounds)
     E = range(bounds...; length=10)
-    k = k3b.(E)
+    k = k3b.(E, Dx_pole_const_width)
     y = D.(E)
     X = hcat(ones(length(k)), -im .* k, k.^2 ./ 2)
     β = X \ y
@@ -28,7 +28,7 @@ function plot_intervals(D, fits, filename)
         panel = fig[i]
         plot!(panel; ylabel=i == 1 ? "Re(D fit − D)" : "Im(D fit − D)")
         for (j, p) in enumerate(fits)
-            residual = ere.(k3b.(E), Ref(p)) - y
+            residual = ere.(k3b.(E, Dx_pole_const_width), Ref(p)) - y
             plot!(panel, E, part.(residual); color=j, lw=2,
                 label=i == 1 ? "[$(p.minE), $(p.maxE)] MeV" : "")
             plot!(panel, [p.minE, p.maxE], [0, 0]; color=j, lw=4, alpha=0.4, label="")
