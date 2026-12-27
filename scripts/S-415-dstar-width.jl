@@ -11,6 +11,13 @@ function running(d::πDD)
     πDD(d.ms, plus, other)
 end
 
+# Match the pole in σ, where the constant-width denominator vanishes at m²-i mΓ.
+function matched_bw(r)
+    z = pole_position(r)
+    m = sqrt(real(z))
+    BW(m=m, Γ=-imag(z)/m)
+end
+
 # Compare the lower rim with real cubature, then close the charged cut by its residue.
 function rim_errors(c, branch)
     d = c.channel
@@ -24,21 +31,18 @@ function rim_errors(c, branch)
     (; rim, jump)
 end
 
-# Resolve shifts smaller than the nominal minimizer tolerance.
-function pole_observables(model, δm)
-    Epole_MeV = secant(δm-0.02im, δm-0.03im; xtol=1e-9, ftol=1e-12) do e
-        denominator_II(model, e, δm)
-    end
-    (; Epole_MeV, Γ_keV=-2000imag(Epole_MeV))
-end
-
 # Expand only channels that share a single charged D* pole.
 function observables(model, δm)
     mass = sqrt(pole_position(first(model.ik).channel.R12))
     branch = mass + mD⁰
-    @assert all(c -> first(branch_points(c)) ≈ branch, model.ik)
+    @assert all(c -> abs(first(branch_points(c)) - branch) < 8eps(abs(branch)), model.ik)
+    # Resolve shifts smaller than the nominal minimizer tolerance.
+    Epole_MeV = secant(δm-0.02im, δm-0.03im; xtol=1e-9, ftol=1e-12) do e
+        denominator_II(model, e, δm)
+    end
     p = expansion(model, δm, contour.radius, contour.n, mass)
-    (; Ebranch_MeV=m2e(branch), pole_observables(model, δm)..., scattering_parameters(p)...)
+    (; Ebranch_MeV=m2e(branch), Epole_MeV, Γ_keV=-2000imag(Epole_MeV),
+        scattering_parameters(p)...)
 end
 
 # Check the analytic charts at both endpoints and on each side of the Dπ cut.
@@ -54,32 +58,32 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     (; model, δm) = nominal_inputs()
-    charged, neutral, photon = model.ik
-    # Match the spacing and cutoff of the two pion calculations.
-    rebuild(f) = Amplitude(map(c -> interpolated(f(c.channel), c.cutoff; mstep=3e-6), (charged, neutral)))
-    fixed, variable = rebuild(identity), rebuild(running)
-    branch = first(branch_points(first(variable.ik)))
-    d = last(variable.ik).channel
+    channels = map(c -> c.channel, model.ik)
+    charged, neutral, photon = channels
+    d = running(neutral)
     poles = (charged=isobar(d.R12), neutral=isobar(d.R13))
+    r12, r13 = matched_bw(d.R12), matched_bw(d.R13)
+    γ = γDD(photon.ms, r12, r13, photon.μ12, photon.μ13)
+    @assert all(abs.(branch_points(γ) .- branch_points(d)) .< 8eps(e2m(0)))
+
+    # Rebuild all three grids at the same spacing and channel cutoffs.
+    rebuild(ds) = Amplitude(map((ch, c) -> interpolated(ch, c.cutoff; mstep=3e-6), ds, model.ik))
+    fixed = rebuild(channels)
+    variable = rebuild((running(charged), d, γ))
+    branch = first(branch_points(first(variable.ik)))
     checks = map(c -> rim_errors(c, branch), variable.ik)
     constant = observables(fixed, δm)
     pwave = observables(variable, δm)
     shift = map(-, pwave, constant)
-    # The unchanged photon channel has a different branch point in the mixed model.
-    with_photon = map((constant=fixed, pwave=variable)) do pion
-        pole_observables(Amplitude((pion.ik..., photon)), δm)
-    end
-    full_shift = map(-, with_photon.pwave, with_photon.constant)
-    ddpi = (; constant, pwave, shift)
-    full_pole = (; with_photon..., shift=full_shift)
-    # Compare the real-axis densities at the subtraction point and both DD* thresholds.
+
+    # Compare total densities by direct cubature at the same real masses.
     real_axis = map((δm, 0.0, m2e(mD⁺ + mDˣ⁰))) do e
         m = e2m(e)
-        γ = ρ_thr(photon.channel, m)
-        ρ0 = γ + sum(c -> ρ_thr(c.channel, m), fixed.ik)
-        ρ1 = γ + sum(c -> ρ_thr(c.channel, m), variable.ik)
+        ρ0 = sum(c -> ρ_thr(c.channel, m), fixed.ik)
+        ρ1 = sum(c -> ρ_thr(c.channel, m), variable.ik)
         (; E_MeV=e, constant=ρ0, pwave=ρ1, relative_shift=ρ1/ρ0-1)
     end
-    @show ddpi full_pole real_axis
-    writejson(joinpath(nominal, "dstar-width-ddpi.json"), (; δm_MeV=δm, poles, ddpi, full_pole, real_axis, checks))
+    @show constant pwave shift real_axis
+    writejson(joinpath(nominal, "dstar-width-ddpi.json"),
+        (; δm_MeV=δm, poles, constant, pwave, shift, real_axis, checks))
 end

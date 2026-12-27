@@ -1,4 +1,4 @@
-# A P-wave D* width in the two DDπ channels
+# P-wave D* widths in DDπ with pole matching in γDD
 
 Run `julia --project=. scripts/S-415-dstar-width.jl`. The [study](S-415-dstar-width.jl)
 writes [the observables for both models and their difference](../results/nominal/dstar-width-ddpi.json).
@@ -51,41 +51,45 @@ is $[-1-iW'(z_p)]^{-1}$. The conjugate pole and residue belong to the
 other function. In xDDPhaseSpace the labels `Jᴵᴵ` and `Jᴵ` refer to
 the lower and upper poles respectively.
 
-## DDπ continuation
+## Pole matching in γDD
 
-The physical Dalitz regions of π⁺D⁰D⁰ and π⁰D⁺D⁰ lie above the chosen
-Dπ thresholds. The existing xDDPhaseSpace contour and residue prescription
-therefore apply directly with the new pole positions and residues.
+The D* pole shifts when the Dπ width runs. Keeping the original constant
+BW parameters in γDD would put a second charged branch point inside the
+expansion circle. Instead, for each charge take the Dπ pole $z_p$ in the
+**squared** pair mass and set
 
-The script checks the real-axis limit against independent cubature and
-compares the two sides of the downward charged cut after adding the
-residue. The `checks` array follows the pion channel order in
-[model.json](../results/nominal/model.json).
+$$
+m_\gamma=\sqrt{\operatorname{Re}z_p},\qquad
+\Gamma_\gamma=-\frac{\operatorname{Im}z_p}{m_\gamma}.
+$$
 
-## Comparison
+Then $m_\gamma^2-i m_\gamma\Gamma_\gamma=z_p$. This matches the pole
+location only. The constant-width propagator retains its residue of $-1$
+and has no Dπ cut. The photon couplings and the real reference threshold
+are unchanged. Rebuild the γDD dispersion grid with the matched propagators.
 
-Rebuild both linear grids at the same spacing and cutoff. Hold the
-subtraction point and the real energy reference fixed. Solve
-$D_{\rm II}(E_p)=0$ by [complex secant iteration](../src/math.jl) near the nominal pole
-and report $\Gamma=-2\operatorname{Im} E_p$. For each model use its own
-$M=\sqrt{z_p}$ in both directions of the [momentum map and expansion](S-413-nominal-ere.md).
-The `shift` fields give P-wave minus constant for the complex threshold,
+The physical pion Dalitz regions lie above the chosen Dπ thresholds.
+All three channels therefore use their existing xDDPhaseSpace contours.
+The script checks that DDπ and γDD share both complex thresholds to
+machine precision. For each channel it checks the real-axis limit against
+direct cubature and compares the two rims of the downward charged cut
+after adding the residue.
+
+## Three-channel comparison
+
+Both models include π⁺D⁰D⁰, π⁰D⁺D⁰ and γD⁺D⁰. Rebuild their linear
+grids at the same spacing and channel cutoffs. Hold the subtraction point
+and the real energy reference fixed. Solve $D_{\rm II}(E_p)=0$ by
+[complex secant iteration](../src/math.jl) and report
+$\Gamma=-2\operatorname{Im} E_p$. For each model use its own charged
+$M=\sqrt{z_p}$ in both directions of the
+[momentum map and expansion](S-413-nominal-ere.md). All three charged
+discontinuities contribute to the same change of sheet.
+
+In the [output](../results/nominal/dstar-width-ddpi.json), `constant`
+uses nominal widths throughout and `pwave` uses the matched model.
+`shift` gives the latter minus the former for the complex threshold,
 pole, width, scattering length and both effective-range conventions.
-
-## Which channels enter the results?
-
-- `ddpi` compares the pole and scattering parameters for the two pion final
-  states taken together. Both terms have the same charged branch point
-  $M+m_{D^0}$ within each calculation.
-- `real_axis` compares the total density at the subtraction point and both
-  real DD* thresholds. Evaluate all three channels by direct cubature, with
-  the same γDD contribution in both sums.
-- `full_pole` adds the **same nominal γDD grid and constant-width propagators**
-  to each pion model. Only DDπ changes. The pole search uses the full
-  denominator and needs no expansion.
-
-In the latter comparison the running D*⁺ in DDπ and the constant D*⁺ in
-γDD give two distinct branch points. The usual circle encloses both.
-Flipping the pion momentum alone would leave the photon term on its
-original sheet. We therefore do not quote a single-threshold expansion
-for that mixed model.
+`real_axis` compares the total density by direct cubature at the
+subtraction point and both real DD* thresholds. The `checks` array
+follows the channel order in [model.json](../results/nominal/model.json).
