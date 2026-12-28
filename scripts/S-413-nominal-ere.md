@@ -132,6 +132,8 @@ $$
 
 Check for constant increments of the charged-pion discontinuity as the
 distance to the endpoint decreases by decades from below the real axis.
+[S-416](S-416-triangle-singularity.md) derives the logarithmic coefficient
+and separates the triangle contribution to the difference between the two ranges.
 Vary contour radius and node count at fixed grid and compare truncated
 series with direct evaluations on both sheets. The dashed line in the
 [error plot](../plots/nominal-ere.png) marks the triangle modulus.
