@@ -106,3 +106,7 @@ is in MeV. An analytic polynomial in energy cancels in $B$ but can change
 the inverse length. These contributions describe the normalization
 difference at fixed nominal parameters. They do not predict the shift of
 either range after removing interference and refitting the pole.
+
+[S-417](S-417-ope-matching.md) matches this logarithm to the angular
+projection of one-pion exchange and derives its contribution to the even
+range alongside the nearby $D^+D^{*0}$ threshold.

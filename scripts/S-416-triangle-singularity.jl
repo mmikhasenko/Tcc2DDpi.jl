@@ -10,14 +10,20 @@ function log_coefficient(d, s)
     2 * 2π*im * phase_space * abs2(PS.pole_residue(d.R12)) * PS.f²/12 * C
 end
 
-# Use signed k for the Dalitz half-width. The log vanishes at k = 0.
-function triangle_B(d, k)
+# The two Dalitz endpoints relative to the conjugate pole are offset ± k*w.
+function triangle_endpoints(d, k)
     p = pole_position(d.R12)
     a, b, _ = d.ms^2
     m = sqrt(p + k^2) + sqrt(b + k^2)
     s = m^2
     offset = a + b + (p+a-b)*(s-p-b)/(2p) - conj(p)
     w = m*sqrt(λ(p, a, b))/p
+    (; s, offset, w)
+end
+
+# Use signed k for the Dalitz half-width. The log vanishes at k = 0.
+function triangle_B(d, k)
+    (; s, offset, w) = triangle_endpoints(d, k)
     log_over_k = iszero(k) ? 2w/offset : log((offset+k*w)/(offset-k*w))/k
     -log_coefficient(d, s) * log_over_k
 end
