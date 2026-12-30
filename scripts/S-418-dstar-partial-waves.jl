@@ -1,7 +1,7 @@
 # Run with julia --project=. scripts/S-418-dstar-partial-waves.jl
 # See S-418-dstar-partial-waves.md for the projection and output conventions.
 include("S-413-nominal-ere.jl")
-using QuadGK: quadgk
+using QuadGK: gauss, quadgk
 using ThreeBodyDecays: clebschgordan, wignerd
 import xDDPhaseSpace as PS
 
@@ -9,13 +9,15 @@ import xDDPhaseSpace as PS
 # The inner product sums parent helicities and averages over z = cos θπ.
 basis(L, h, z) = sqrt(2L+1)*clebschgordan(L, 0, 1, h, 1, h)*wignerd(1, h, 0, z)
 
+# The integrand is quadratic in z, so two Gauss–Legendre points suffice.
+const angular_rule = zip(gauss(2)...)
+
 # In units of q J(σ), the boosted pion current has components
-# (sin θ/√2, γ cos θ, -sin θ/√2). Gauss integration is exact here.
+# (sin θ/√2, γ cos θ, -sin θ/√2).
 function project_ls(L, γ)
-    nodes = ((-sqrt(3/5), 5/18), (0.0, 4/9), (sqrt(3/5), 5/18))
-    sum(nodes) do (z, weight)
+    sum(angular_rule) do (z, weight)
         transverse = sqrt((1-z^2)/2)
-        weight * (transverse*(basis(L,-1,z)-basis(L,1,z)) + γ*z*basis(L,0,z))
+        (weight/2) * (transverse*(basis(L,-1,z)-basis(L,1,z)) + γ*z*basis(L,0,z))
     end
 end
 
@@ -33,7 +35,7 @@ function fractions(d, e)
         weight = sqrt(k²*q²)/w
         amp = project_ls(L, γ)
         @assert isapprox(amp, L == 0 ? (γ+2)/3 : -sqrt(2)*(γ-1)/3; atol=2e-15)
-        weight * q² * abs2(Jᴵᴵ(σ, d.R12)*amp)
+        (weight/2) * q² * abs2(Jᴵᴵ(σ, d.R12)*amp)
     end
     bounds = unique([lo, clamp(d.R12.m^2, lo, hi), hi])
     S, D = map((0, 2)) do L

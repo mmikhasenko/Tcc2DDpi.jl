@@ -42,6 +42,11 @@ Y^L_h=\sqrt{2L+1}\,\langle L0,1h\mid 1h\rangle d^1_{h0}(\theta_\pi),
 \qquad A_L=\frac12\int_{-1}^1 dz\sum_{h=-1}^{1}Y^{L*}_h M_h.
 $$
 
+The transverse products are proportional to $1-z^2$ and the longitudinal
+product to $z^2$. Two Gauss–Legendre points integrate both exactly.
+`gauss(2)` supplies weights for the integral over $[-1,1]$, so the script
+divides them by two for the angular average.
+
 Each squared Wigner function averages to $1/3$. In the same helicity order
 the Clebsch–Gordan weights including $\sqrt{2L+1}$ are $(1,1,1)$ and
 $(1,-2,1)/\sqrt{2}$. Hence
