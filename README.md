@@ -162,6 +162,7 @@ Run individual calculations with `julia --project=. scripts/<filename>.jl`.
    - [S-415](scripts/S-415-dstar-width.jl) compare nominal widths with P-wave DDπ and pole-matched γDD ([sheet conventions](scripts/S-415-dstar-width.md), [results](results/nominal/dstar-width-ddpi.json))
    - [S-416](scripts/S-416-triangle-singularity.jl) isolate the charged-pion triangle in the odd coefficients and the range difference ([derivation](scripts/S-416-triangle-singularity.md), [results](results/nominal/triangle-singularity.json), [figure](plots/triangle-singularity.png))
    - [S-417](scripts/S-417-ope-matching.jl) match one-pion exchange to the triangle and separate the effective range into threshold, exchange and residual contributions ([derivation](scripts/S-417-ope-matching.md), [results](results/nominal/ope-matching.json))
+   - [S-418](scripts/S-418-dstar-partial-waves.jl) check the S- and D-wave fractions of a single D*⁺D⁰ decay chain ([derivation](scripts/S-418-dstar-partial-waves.md), [results](results/nominal/dstar-partial-waves.json))
 
    - [S-400](scripts/S-400-effectiverangecauchy.jl) compare five models on a fixed energy contour ([table](results/nominal/effective-range-table.json))
    - [`S-401-plotcompositeness.jl`](scripts/S-401-plotcompositeness.jl) compositeness from the [S-400 model comparison](scripts/S-400-effectiverangecauchy.jl)
